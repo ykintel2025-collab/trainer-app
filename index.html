@@ -84,7 +84,7 @@ textarea{min-height:90px}
 .stat b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference){#sh{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v32</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v33</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -352,7 +352,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 32</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 33</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -396,7 +396,7 @@ function matchable(m,ids){const fs=fieldSlots(m);if(ids.length>fs.length)return 
 function canAssign(m,ids){const hasK=slots(m).some(x=>x[0]==='K');if(!hasK)return matchable(m,ids);
  const gks=anyGK()?ids.filter(id=>isK(S.team.players.find(x=>x.id===id))):ids;if(!gks.length)return ids.length<slots(m).length&&matchable(m,ids);
  return gks.some(k=>matchable(m,ids.filter(x=>x!==k)))}
-function chainLineup(m,prev,members,K){const sl=slots(m).map(x=>x[0]),fs=fieldSlots(m),ideal=idealOf(m),fld={};
+function chainLineup(m,prev,members,K,mv){const sl=slots(m).map(x=>x[0]),fs=fieldSlots(m),ideal=idealOf(m),fld={};
  if(sl.includes('K')){if(prev.K&&members.includes(prev.K))fld.K=prev.K;else if(K&&members.includes(K))fld.K=K}
  for(const s of fs){const p=prev[s];if(p&&members.includes(p)&&p!==fld.K&&!Object.values(fld).includes(p))fld[s]=p}
  const ins=members.filter(p=>!Object.values(fld).includes(p)),free=fs.filter(s=>!fld[s]);
@@ -405,8 +405,9 @@ function chainLineup(m,prev,members,K){const sl=slots(m).map(x=>x[0]),fs=fieldSl
  const go=(i,c)=>{if(c>=bc)return;if(i>=ins.length||!free.some(s=>!cur[s])){bc=c;best=Object.assign({},cur);return}for(const s of free){if(cur[s])continue;cur[s]=ins[i];go(i+1,c+cost(ins[i],s));delete cur[s]}};
  go(0,0);Object.assign(fld,best||{});
  if(sl.includes('K')&&!fld.K){const r=members.filter(p=>!Object.values(fld).includes(p));if(r.length)fld.K=r[0]}
+ if(mv)for(const i of ins){const a=prefOf(m,i),si=Object.keys(fld).find(k=>fld[k]===i);if(!a||!si||si==='K'||a.includes(si))continue;const t=a.find(x=>!prefOf(m,fld[x])||(prefOf(m,fld[x])||[]).includes(si));if(t){const o=fld[t];fld[t]=i;if(o)fld[si]=o;else delete fld[si]}}
  return fld}
-function rechain(m,from){if(!m.lu)return;for(let q=from;q<=m.per;q++){const L=m.lu[q];if(!L)continue;const prev=q===from&&tracking(m)&&q===m.clock.half+1?m.field:(m.lu[q-1]||{});m.lu[q]=chainLineup(m,prev,Object.values(L),L.K)}}
+function rechain(m,from){/*q-start*/if(!m.lu)return;for(let q=from;q<=m.per;q++){const L=m.lu[q];if(!L)continue;const prev=q===from&&tracking(m)&&q===m.clock.half+1?m.field:(m.lu[q-1]||{});m.lu[q]=chainLineup(m,prev,Object.values(L),L.K,true)}}
 function buildLineup(m,prev,members,K){const sl=slots(m).map(x=>x[0]),fs=fieldSlots(m),ideal=idealOf(m),fld={};
  if(K&&sl.includes('K')&&members.includes(K))fld.K=K;
  const rest=members.filter(p=>p!==fld.K);
@@ -426,7 +427,8 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  for(let q=lastQ+1;q<from;q++){const Lq=lu[q]=lu[q]||{},sl=slots(m).map(x=>x[0]),fr2=av.filter(p=>!Object.values(Lq).includes(p.id)&&!(hsAll[q]||[]).some(x=>x[1]===p.id)).sort((a,b)=>mf(b.id)-mf(a.id)||lvl(b.id)-lvl(a.id));
   for(const s of sl)if(!Lq[s]&&Object.keys(Lq).length<nn&&fr2.length)Lq[s]=fr2.shift().id}
  m.lu=lu;m.hs=hsAll;
- const done=id=>{let b=0;if(lastQ>0)b+=(pmin(m,id,tNow)+(fNow.includes(id)?restQ:0))/(L/QU);for(let q=lastQ+1;q<from;q++){const e=planEntry(m,q,id);b+=e==='F'||e==='K'?QU:e?QU/2:0}return Math.round(b)};
+ const hp=m.clock.phase==='live'?((m.hs||{})[lastQ]||[]).filter(([o,i])=>fNow.includes(o)&&!fNow.includes(i)):[],hl=Math.max(0,L/2-(tNow-m.clock.ps)),rq=id=>hp.some(x=>x[0]===id)?Math.min(restQ,hl):hp.some(x=>x[1]===id)?Math.max(0,restQ-hl):fNow.includes(id)?restQ:0;
+ const done=id=>{let b=0;if(lastQ>0)b+=(pmin(m,id,tNow)+rq(id))/(L/QU);for(let q=lastQ+1;q<from;q++){const e=planEntry(m,q,id);b+=e==='F'||e==='K'?QU:e?QU/2:0}return Math.round(b)};
  let maxB=B-1;if(av.length*maxB<TB)maxB=B;const minB=Math.min(maxB,Math.ceil(B/2));
  const sf=av.reduce((a,p)=>a+mf(p.id),0),ideal={},need={},lo={},hi={};
  for(const p of av){const d=done(p.id);ideal[p.id]=Math.min(maxB,Math.max(minB,TB*mf(p.id)/sf))-d;
@@ -451,49 +453,60 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
     const gel=(z.mode||'prio')==='gelijk',r=av.filter(p=>!allowedOf(m,p.id)&&need[p.id]<hi[p.id]).sort((a,b)=>gel?(need[a.id]-ideal[a.id])-(need[b.id]-ideal[b.id])||fk(b)-fk(a):fk(b)-fk(a))[0];if(r)need[r.id]++}}}
  if(anyGK()){const gks=av.filter(isK),non=av.filter(p=>!isK(p));let g=gks.reduce((a,p)=>a+need[p.id],0);
   while(g<leftB){const c=gks.filter(p=>need[p.id]<hi[p.id]).sort((a,b)=>need[a.id]-need[b.id])[0],d=non.filter(p=>need[p.id]>lo[p.id]).sort((a,b)=>need[b.id]-need[a.id])[0];if(!c||!d)break;need[c.id]++;need[d.id]--;g++}}
- const Q=[];for(let h=from;h<=P;h++)Q.push(h);
- const whole={},odd=[];for(const p of av){whole[p.id]=Math.floor(need[p.id]/QU);if(QU===2&&need[p.id]%2)odd.push(p)}
- const rk=p=>{const a=allowedOf(m,p.id);return (isK(p)?'0':'1')+(a?a.slice().sort().join(','):'~')};odd.sort((a,b)=>rk(a).localeCompare(rk(b))||late(a)-late(b)||fr(b)-fr(a));
- if(odd.length%2){const p=odd.pop();if(whole[p.id]<Q.length)whole[p.id]++}/* geen geplande wissels halverwege: alleen per kwart */
- const pairs=[];for(let i=0;i+1<odd.length;i+=2){let a=odd[i],b=odd[i+1];if(late(a)&&!late(b))[a,b]=[b,a];pairs.push([a,b])}
- const qPairs={},pairQ={};Q.forEach(h=>qPairs[h]=[]);
- pairs.forEach((pr,j)=>{const h=Q[Q.length-1-(j%Q.length)];qPairs[h].push(pr);pr.forEach(p=>{pairQ[p.id]=h})});
- const avgL=av.reduce((a,p)=>a+lvl(p.id),0)/av.length,rem=Object.assign({},whole),mem={};
- for(const h of Q){
-  {let ep;if(h===from){ep=from===1?[]:(from===lastQ+1&&m.clock.phase!=='pre'?onField(m):Object.values(lu[h-1]||{}).filter(x=>!(hsAll[h-1]||[]).some(y=>y[0]===x)).concat((hsAll[h-1]||[]).map(y=>y[1])))}else{ep=(mem[h-1]||[]).concat(qPairs[h-1].map(pr=>pr[1].id))}
-   for(const pr of qPairs[h]){if(ep.includes(pr[1].id)&&!ep.includes(pr[0].id)){const t=pr[0];pr[0]=pr[1];pr[1]=t}}}
-  const blocked=new Set(qPairs[h].flat().map(p=>p.id)),nS=nn-qPairs[h].length;
-  const qLeft=id=>Q.filter(x=>x>=h&&pairQ[id]!==x).length;
-  let pool=av.filter(p=>rem[p.id]>0&&!blocked.has(p.id));
-  const pick=[],qn0=Q.filter(x=>x>=h).length,gkTot=av.filter(p=>isK(p)).reduce((a,p)=>a+rem[p.id],0);
-  const gkOk=p=>{if(!anyGK()||!isK(p))return true;const al=pick.filter(isK).length;return al===0||gkTot-(al+1)>=qn0-1};
-  {const gr={};for(const p of pool){const a=allowedOf(m,p.id);if(a){const k=a.slice().sort().join(',');(gr[k]=gr[k]||{n:a.length,ps:[]}).ps.push(p)}}
-   const qn=Q.filter(x=>x>=h).length;
-   for(const k in gr){const g=gr[k],tot=g.ps.reduce((a,p)=>a+rem[p.id],0);let need2=Math.max(0,Math.min(g.n,tot-g.n*(qn-1)));
-    for(const p of g.ps.sort((a,b)=>rem[b.id]-rem[a.id])){if(need2<=0||pick.length>=nS)break;if(canAssign(m,pick.map(x=>x.id).concat(p.id))){pick.push(p);need2--}}}}
-  for(const p of pool){if(pick.length>=nS)break;if(!pick.includes(p)&&rem[p.id]>=qLeft(p.id)&&canAssign(m,pick.map(x=>x.id).concat(p.id)))pick.push(p)}
-  if(anyGK()&&!pick.some(isK)){const g=pool.filter(p=>isK(p)&&rem[p.id]>0&&!pick.includes(p)).sort((a,b)=>rem[b.id]-rem[a.id])[0];if(g){if(pick.length>=nS){const i=pick.findIndex(x=>!isK(x)&&!allowedOf(m,x.id));if(i>=0)pick.splice(i,1)}if(pick.length<nS)pick.push(g)}}
-  pool=pool.filter(p=>!pick.includes(p));
-  if(anyGK()&&!pick.some(isK)&&pick.length<nS){const g=pool.filter(isK).sort((a,b)=>(lu[h-1]&&lu[h-1].K===b.id)-(lu[h-1]&&lu[h-1].K===a.id)||rem[b.id]-rem[a.id])[0];if(g){pick.push(g);pool=pool.filter(x=>x!==g)}}
-  const pen=p=>(h===1&&late(p))?50:0;
-  let sum=pick.reduce((a,p)=>a+lvl(p.id),0)+qPairs[h].reduce((a,pr)=>a+lvl(pr[0].id),0),cnt=pick.length+qPairs[h].length;
-  while(pick.length<nS&&pool.length){let bi=-1,bs=1e9;const ids=pick.map(x=>x.id);pool.forEach((p,i)=>{if(!canAssign(m,ids.concat(p.id))||!gkOk(p))return;const ide1=idealOf(m),v=Math.abs(sum+lvl(p.id)-(cnt+1)*avgL)+pen(p)-(rem[p.id]/Math.max(1,qLeft(p.id)))*2-(h===1&&ide1&&Object.values(ide1).includes(p.id)?6+lvl(p.id)*2:0)-(h===1&&!ide1?lvl(p.id)*2:0);if(v<bs){bs=v;bi=i}});if(bi<0)bi=0;
-   const p=pool.splice(bi,1)[0];pick.push(p);sum+=lvl(p.id);cnt++}
-  if(pick.length<nS){const blk=new Set(qPairs[h].flat().map(p=>p.id));const extra=av.filter(p=>!pick.includes(p)&&!blk.has(p.id)).sort((a,b)=>(rem[b.id]-rem[a.id])||(done(a.id)-done(b.id)));for(const p of extra){if(pick.length>=nS)break;if(canAssign(m,pick.map(x=>x.id).concat(p.id)))pick.push(p)}}
-  mem[h]=pick.map(p=>p.id);pick.forEach(p=>rem[p.id]--);
-  {let ep;if(h===from){ep=from===1?[]:(from===lastQ+1&&m.clock.phase!=='pre'?onField(m):Object.values(lu[h-1]||{}).filter(x=>!(hsAll[h-1]||[]).some(y=>y[0]===x)).concat((hsAll[h-1]||[]).map(y=>y[1])))}else{ep=(mem[h-1]||[]).concat(qPairs[h-1].map(pr=>pr[1].id))}
-   for(const pr of qPairs[h]){const b=pr[1];if(!ep.includes(b.id))continue;const tb=need[b.id]+done(b.id);
-    if(h<P&&tb<maxB){const cs=mem[h].map((id,i)=>({id,i})).filter(o=>!ep.includes(o.id)&&(!anyGK()||!isK(S.team.players.find(q=>q.id===o.id)))&&need[o.id]+done(o.id)>minB).sort((u,v)=>(need[v.id]+done(v.id))-(need[u.id]+done(u.id)));
-     if(cs.length){const xi=cs[0].i,x=mem[h][xi];mem[h][xi]=b.id;pr[1]=av.find(q=>q.id===x);need[b.id]++;need[x]--;continue}}
-    if(tb-1>=minB){const inQ=new Set(mem[h].concat(qPairs[h].flat().map(q=>q.id)));const c=av.filter(q=>!inQ.has(q.id)&&!ep.includes(q.id)&&need[q.id]+done(q.id)<maxB&&(h<P||need[q.id]+done(q.id)<tb-1)).sort((u,v)=>(need[u.id]+done(u.id))-(need[v.id]+done(v.id)))[0];if(c){pr[1]=c;need[b.id]--;need[c.id]++}}}}}
- const kc={};for(let h=1;h<from;h++)if(lu[h]&&lu[h].K)kc[lu[h].K]=(kc[lu[h].K]||0)+1;
- for(const h of Q){const prev=h===1?{}:(h===from&&from===lastQ+1&&m.clock.phase!=='pre'?Object.assign({},m.field):(lu[h-1]||{}));const pk=prev.K;
-  const ide=idealOf(m),sc=id=>{const p=S.team.players.find(x=>x.id===id)||{};return (anyGK()&&!isK(p)?1000:0)+(matchable(m,mem[h].filter(x=>x!==id))?0:500)+(pk===id?-200:0)+(ide&&ide.K===id?-50:0)+(prefOf(m,id)?300:0)-lvl(id)*15-(()=>{let f=0;for(let x=h+1;x<=P&&mem[x]&&mem[x].includes(id)&&!(qPairs[x]||[]).some(pr=>pr[0].id===id);x++)f++;return f*60})()+(kc[id]||0)*10+seasonK(id)/600};
-  const pf={};for(const pr of qPairs[h])pf[pr[0].id]=pr[1];const cand=mem[h].concat(Object.keys(pf)),sc2=id=>sc(id)+(pf[id]?(isK(pf[id])||!anyGK()?20:400):0);const K=(pk&&cand.includes(pk))?pk:cand.slice().sort((a,b)=>sc2(a)-sc2(b))[0];if(K)kc[K]=(kc[K]||0)+1;
-  const members=mem[h].concat(qPairs[h].map(pr=>pr[0].id));
-  lu[h]=h===1?buildLineup(m,prev,members,K):chainLineup(m,prev,members,K);hsAll[h]=qPairs[h].map(pr=>[pr[0].id,pr[1].id])}
+ /* v33: speelschema in halve kwarten; zo gelijk mogelijk, balans per blok, minimaal wisselen, vaste keeper */
+ const NB=(P-from+1)*2,g0=(from-1)*2,ids=av.map(p=>p.id),lv={};ids.forEach(i=>lv[i]=lvl(i));
+ const idL=idealOf(m)||{},hasK=slots(m).some(x=>x[0]==='K'),pl=id=>S.team.players.find(x=>x.id===id)||{};
+ let prevF={};if(from>1){if(from===lastQ+1&&m.clock.phase!=='pre')prevF=Object.assign({},m.field);else{prevF=Object.assign({},lu[from-1]||{});for(const [o,i] of (hsAll[from-1]||[])){const s=Object.keys(prevF).find(k=>prevF[k]===o);if(s)prevF[s]=i}}}
+ for(const s in prevF)if(!ids.includes(prevF[s]))delete prevF[s];
+ const nd={};ids.forEach(i=>nd[i]=Math.max(0,Math.min(NB,Math.round(need[i]||0))));
+ const TG={};
+ if((z.mode||'prio')==='gelijk'){/* hele wedstrijd eerlijk verdelen, gespeelde tijd telt mee */
+  const TB2=nn*P*2,sfm=ids.reduce((x,i)=>x+mf(i),0),cap=i=>Math.min(maxB,done(i)+NB),tg={};
+  ids.forEach(i=>tg[i]=Math.min(cap(i),Math.max(Math.min(minB,cap(i)),Math.floor(TB2*mf(i)/sfm+1e-9))));
+  let r=TB2-ids.reduce((x,i)=>x+tg[i],0);
+  while(r>0){const c=ids.filter(i=>tg[i]<cap(i)).sort((a,b)=>(tg[a]-TB2*mf(a)/sfm)-(tg[b]-TB2*mf(b)/sfm)||lv[b]-lv[a])[0];if(!c)break;tg[c]++;r--}
+  Object.assign(TG,tg);ids.forEach(i=>nd[i]=Math.max(0,Math.min(NB,tg[i]-done(i))));
+  let t2=ids.reduce((x,i)=>x+nd[i],0);const TT=nn*NB;
+  while(t2<TT){const c=ids.filter(i=>nd[i]<NB&&done(i)+nd[i]<maxB).sort((a,b)=>(done(a)+nd[a]-tg[a])-(done(b)+nd[b]-tg[b])||lv[b]-lv[a])[0]||ids.filter(i=>nd[i]<NB).sort((a,b)=>done(a)+nd[a]-done(b)-nd[b])[0];if(!c)break;nd[c]++;t2++}
+  while(t2>TT){const c=ids.filter(i=>nd[i]>0).sort((a,b)=>(done(b)+nd[b]-tg[b])-(done(a)+nd[a]-tg[a])||lv[a]-lv[b])[0];if(!c)break;nd[c]--;t2--}}
+ if((z.mode||'prio')!=='gelijk'){let tot=ids.reduce((a,i)=>a+nd[i],0);const TT=nn*NB;
+  while(tot<TT){const c=ids.filter(i=>nd[i]<NB).sort((a,b)=>nd[a]-nd[b]||lv[b]-lv[a])[0];if(!c)break;nd[c]++;tot++}
+  while(tot>TT){const c=ids.filter(i=>nd[i]>0).sort((a,b)=>nd[b]-nd[a]||lv[a]-lv[b])[0];if(!c)break;nd[c]--;tot--}
+  /* bij gelijke inzet krijgt de sterkere speler het extra halve kwart */
+  for(let k=0;k<50;k++){let ch=false;for(const a of ids)for(const b of ids)if(nd[a]===nd[b]+1&&lv[a]<lv[b]&&Math.abs(mf(a)-mf(b))<.01&&nd[a]<=hi[b]){nd[a]--;nd[b]++;ch=true}if(!ch)break}}
+ let K1=null,K2=null,kS=NB;
+ if(hasK){const ks=id=>(isK(pl(id))?-100:0)+(idL.K===id?-60:0)+(prefOf(m,id)?300:0)+(lv[id]>=4?60:0)-lv[id]*3+seasonK(id)/600;
+  K1=prevF.K&&ids.includes(prevF.K)?prevF.K:(from===1?ids.filter(i=>nd[i]>=2).sort((a,b)=>ks(a)-ks(b))[0]:null);
+  if(K1&&nd[K1]%2&&nd[K1]<NB){const up=nd[K1]+1<=hi[K1],d=ids.filter(i=>i!==K1&&(up?nd[i]%2===0&&nd[i]>lo[i]:nd[i]%2===0&&nd[i]<hi[i])).sort((a,b)=>up?((done(b)+nd[b]-(TG[b]||0))-(done(a)+nd[a]-(TG[a]||0))||lv[b]-lv[a]):((done(a)+nd[a]-(TG[a]||0))-(done(b)+nd[b]-(TG[b]||0))||lv[b]-lv[a]))[0];if(d){if(up){nd[K1]++;nd[d]--}else{nd[K1]--;nd[d]++}}}
+  kS=K1?Math.min(nd[K1],NB):0;
+  if(kS<NB){const r=NB-kS,c=ids.filter(i=>i!==K1);K2=c.filter(i=>nd[i]>=r).sort((a,b)=>ks(a)-ks(b))[0]||c.sort((a,b)=>nd[b]-nd[a])[0];
+   if(K2&&nd[K2]<r){const g=r-nd[K2];nd[K2]=r;for(let k=0;k<g;k++){const d=ids.filter(i=>i!==K2&&i!==K1&&nd[i]>0).sort((a,b)=>nd[b]-nd[a])[0];if(d)nd[d]--}}}}
+ const forced=(i,b)=>(i===K1&&b<kS)||(i===K2&&b>=kS);
+ const on={};ids.forEach(i=>on[i]=new Array(NB).fill(0));
+ {const rem=Object.assign({},nd),wasOn=i=>Object.values(prevF).includes(i)?1:0;
+  for(let b=0;b<NB;b++){const fut=i=>{let c=0;for(let x=b+1;x<NB;x++)if(forced(i,x))c++;return c};
+   const f=ids.filter(i=>forced(i,b));f.forEach(i=>{on[i][b]=1;rem[i]--});
+   const urg=i=>(rem[i]-fut(i))/Math.max(1,NB-b-fut(i));
+   ids.filter(i=>!forced(i,b)&&rem[i]-fut(i)>0).sort((x,y)=>urg(y)-urg(x)||wasOn(y)-wasOn(x)||lv[y]-lv[x]).slice(0,Math.max(0,nn-f.length)).forEach(i=>{on[i][b]=1;rem[i]--})}}
+ const avgS=ids.reduce((a,i)=>a+nd[i]*lv[i],0)/NB,maxL=Math.max(...ids.map(i=>lv[i])),tops=maxL>=4?ids.filter(i=>lv[i]===maxL):[];
+ const rg={};ids.forEach(i=>{const a=prefOf(m,i);if(a){const k=a.slice().sort().join();(rg[k]=rg[k]||{n:a.length,ps:[]}).ps.push(i)}});const rgs=Object.values(rg).filter(g=>g.ps.length>g.n);
+ const prevOn=new Set(Object.values(prevF)),idl=new Set(Object.values(idL));
+ const score=()=>{let s=0;for(let b=0;b<NB;b++){let ls=0,weak=0,top=0,ins=0;for(const i of ids)if(on[i][b]){ls+=lv[i];if(lv[i]<=1)weak++;if(lv[i]===maxL)top++;if(b===0?(from>1&&!prevOn.has(i)):!on[i][b-1])ins++;if(from===1&&b<2&&idl.has(i))s-=3}
+   s+=(ls-avgS)*(ls-avgS)*1.5+(weak>1?(weak-1)*6:0)+(tops.length>1&&!top?15:0)+ins*((g0+b)%2?5:1);
+   for(const g of rgs){const c=g.ps.filter(i=>on[i][b]).length;if(c>g.n)s+=(c-g.n)*40}}return s};
+ {let seed=ids.join('').split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  let cur=score(),best=cur,bestOn=JSON.stringify(on);const IT=NB>1?12000:0;
+  for(let it=0;it<IT;it++){const b=Math.floor(rnd()*NB),A=ids.filter(i=>on[i][b]&&!forced(i,b)),B=ids.filter(i=>!on[i][b]&&!forced(i,b));if(!A.length||!B.length)continue;
+   const a=A[Math.floor(rnd()*A.length)],c2=B[Math.floor(rnd()*B.length)],cs=[];for(let x=0;x<NB;x++)if(x!==b&&!on[a][x]&&on[c2][x]&&!forced(a,x)&&!forced(c2,x))cs.push(x);if(!cs.length)continue;
+   const c=cs[Math.floor(rnd()*cs.length)];on[a][b]=0;on[c2][b]=1;on[a][c]=1;on[c2][c]=0;
+   const nw=score(),T=3*(1-it/IT)+.05;if(nw<=cur||rnd()<Math.exp((cur-nw)/T)){cur=nw;if(nw<best){best=nw;bestOn=JSON.stringify(on)}}else{on[a][b]=1;on[c2][b]=0;on[a][c]=0;on[c2][c]=1}}
+  Object.assign(on,JSON.parse(bestOn))}
+ let F=prevF;const lin=[];
+ for(let b=0;b<NB;b++){const mem2=ids.filter(i=>on[i][b]),K=hasK?(b<kS?K1:K2):null;
+  F=(g0+b===0)?buildLineup(m,{},mem2,K):chainLineup(m,F,mem2,K,(g0+b)%2===0);lin.push(F)}
+ for(let q=from;q<=P;q++){const b0=(q-from)*2,A=lin[b0]||{},B=lin[b0+1]||A;lu[q]=Object.assign({},A);hsAll[q]=Object.keys(B).filter(s=>A[s]!==B[s]&&B[s]&&!Object.values(A).includes(B[s])).map(s=>[A[s],B[s]]).filter(x=>x[0])}
  m.lu=lu;m.hs=hsAll;delete m.plan;m.luSig=planSig(m)}
-function planSig(m){return 'v31'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
+function planSig(m){return 'v33'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
 function setField(m,fld){const t=ct(m),trk=tracking(m),before=Object.assign({},m.field),oldIds=Object.values(before),nv=Object.values(fld);
  if(trk){for(const p of oldIds)if(!nv.includes(p))closeSt(m,p,t);
   for(const s in fld)if(before[s]!==fld[s]){if(oldIds.includes(fld[s]))closeSt(m,fld[s],t);openSt(m,fld[s],s,t)}
@@ -517,7 +530,7 @@ function doSubs(){const m=cm(),pp=U.pop;if(!pp)return;const {h,kind,rows}=pp;let
   if(U.pickK&&nxt.K!==U.pickK){const s3=Object.keys(nxt).find(k=>nxt[k]===U.pickK);if(s3){nxt[s3]=nxt.K;nxt.K=U.pickK;dev=true}}
   setField(m,nxt);m.lu[h]=Object.assign({},nxt);m.applied=h}
  else{const f=Object.assign({},m.field);for(const r of rows){const ch=U.pick[r.o]||r.def,s=Object.keys(f).find(k=>f[k]===r.o);if(ch!==r.def)dev=true;if(s&&ch)f[s]=ch}setField(m,f);
-  m.hs[h]=(m.hs[h]||[]).filter(([o])=>!rows.some(r=>r.o===o))}
+  if(dev)m.hs[h]=(m.hs[h]||[]).map(([o,i])=>{const r=rows.find(x=>x.o===o);return [o,r&&U.pick[o]?U.pick[o]:i]})}
  U.pop=null;close();if(dev&&h<m.per)makePlan(m,h+1);save()}
 
 /* ---------- sheets ---------- */
