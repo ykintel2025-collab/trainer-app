@@ -84,7 +84,7 @@ textarea{min-height:90px}
 .stat b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference){#sh{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v30</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v31</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -302,7 +302,7 @@ function vLive(m){const c=m.clock,t=ct(m),[f,a]=score(m),L=m.perMin*60,qt=t-c.ps
  if(c.phase==='pre')big=`<button class="acc" data-a="kick">Aftrap</button>`;
  else if(c.phase==='live')big=`<button class="${over?'acc':'pri'}" data-a="endp">${c.half>=m.per?'Einde wedstrijd':'Einde '+PN(m)+' '+c.half}</button>`;
  else if(c.phase==='rust'){const nq=c.half+1,pend=pairsFor(m,nq).filter(x=>!onField(m).includes(x.i)).length;
-  big=m.applied!==nq&&pend?`<button class="acc" data-a="allSubs">Wissel nu (${pend})</button>`:`<button class="acc" data-a="nextp">Start ${PN(m)} ${nq}</button>`}
+  big=m.applied!==nq&&pend?`<button class="acc" data-a="openSubs">Wissels kwart ${nq} (${pend})</button>`:`<button class="acc" data-a="nextp">Start ${PN(m)} ${nq}</button>`}
  if(big)h+=`<div class="row" style="margin-top:10px">${big.replace('<button ','<button style="flex:1;min-height:60px;font-size:20px" ')}</div>`;
  h+=`<div class="row" style="margin-top:8px"><button class="grow" data-a="goalQ">+ Goal wij</button><button class="grow" data-a="tegen">+ Goal tegen</button></div>`;
  if(c.phase==='live')h+=`<div class="row" style="margin-top:6px"><button class="grow" data-a="pause" style="min-height:38px">${c.runAt?'Pauze':'Hervat'}</button></div>`;
@@ -311,10 +311,8 @@ function vLive(m){const c=m.clock,t=ct(m),[f,a]=score(m),L=m.perMin*60,qt=t-c.ps
  if(lg&&!lg.p&&U.askScorer===lg.id)h+=`<div class="card tip"><b>Wie scoorde?</b><div class="row" style="margin-top:6px">${onField(m).map(id=>`<button data-a="setScorer" data-e="${lg.id}" data-p="${id}">${esc(short(id))}</button>`).join('')}<button data-a="setScorer" data-e="${lg.id}" data-p="">later</button></div></div>`;
  if(c.phase==='live'){const hp=((m.hs&&m.hs[c.half])||[]).filter(([o,i])=>onField(m).includes(o)&&!onField(m).includes(i));
   if(hp.length){const now=qt>=L/2;h+=`<div class="card ${now?'tip':''}"><b>${now?'Nu wisselen':'Halverwege dit '+PN(m)+' ('+fm(m.perMin/2)+' min)'}</b><br>${hp.map(([o,i])=>`<b style="color:var(--no)">${esc(short(o))}</b> eruit, erin: <b style="color:var(--ok)">${esc(short(i))}</b>`).join('<br>')}<div class="row" style="margin-top:8px"><button class="${now?'acc':''} grow" style="min-height:52px;font-size:18px" data-a="halfSub">Wissel nu</button></div></div>`}}
- if(c.phase==='rust'){const nq=c.half+1,ps=pairsFor(m,nq).filter(x=>!onField(m).includes(x.i));
-  if(ps.length)h+=`<h3>Wissels voor ${PN(m)} ${nq} <small>(tik op een rij om iemand anders te kiezen)</small></h3><div class="card">`+ps.map(x=>`<button class="prow" style="width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;justify-content:flex-start" data-a="slot" data-s="${x.s}" data-q="${nq}"><b style="color:var(--no)">${x.o?esc(short(x.o)):'-'}</b><span style="margin:0 8px">eruit, erin:</span><b style="color:var(--ok)">${esc(short(x.i))}</b></button>`).join('')+`</div>`}
  const rq=c.phase==='rust'?c.half+1:0,done=rq&&m.applied===rq,FF=m.field,qq=actQ(m)||c.half,ed=c.phase==='pre'||c.phase==='live'||done;
- h+=`<h3>${rq?(done?'Opstelling '+PN(m)+' '+rq+' <small>(tik op een speler om van plek te ruilen of te wisselen)</small>':'Nu op het veld <small>(eerst op Wissel nu tikken)</small>'):'Op het veld <small>(tik op een speler om te wisselen of van plek te ruilen)</small>'}</h3>`+pitchHtml(m,FF,qq,ed);
+ h+=`<h3>${rq?(done?'Opstelling '+PN(m)+' '+rq+' <small>(tik op een speler om van plek te ruilen of te wisselen)</small>':'Nu op het veld <small>(eerst de wissels bevestigen)</small>'):'Op het veld <small>(tik op een speler om te wisselen of van plek te ruilen)</small>'}</h3>`+pitchHtml(m,FF,qq,ed);
  const bq=avail(m).filter(p=>!Object.values(FF).includes(p.id)).sort((x,y)=>pmin(m,x.id,t)-pmin(m,y.id,t));
  h+=`<h3>Bank <small>${ed?'(tik om in te wisselen)':''}</small></h3><div class="bench">${bq.map(p=>ed?`<button data-a="benchP" data-p="${p.id}" data-q="${qq}"><span>${esc(short(p.id))}</span><small data-min="${p.id}">${mins(pmin(m,p.id,t))}</small></button>`:`<span class="tag" style="padding:6px 10px">${esc(short(p.id))} <small data-min="${p.id}">${mins(pmin(m,p.id,t))}</small></span>`).join('')}</div>`;
  if(c.phase!=='pre')h+=`<div class="row" style="margin-top:16px">${c.phase==='end'?'<button data-a="reopen">Heropen</button>':''}<button class="dng" data-a="resetM">Reset wedstrijd</button></div>`;
@@ -354,7 +352,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 30</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 31</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -398,6 +396,17 @@ function matchable(m,ids){const fs=fieldSlots(m);if(ids.length>fs.length)return 
 function canAssign(m,ids){const hasK=slots(m).some(x=>x[0]==='K');if(!hasK)return matchable(m,ids);
  const gks=anyGK()?ids.filter(id=>isK(S.team.players.find(x=>x.id===id))):ids;if(!gks.length)return ids.length<slots(m).length&&matchable(m,ids);
  return gks.some(k=>matchable(m,ids.filter(x=>x!==k)))}
+function chainLineup(m,prev,members,K){const sl=slots(m).map(x=>x[0]),fs=fieldSlots(m),ideal=idealOf(m),fld={};
+ if(sl.includes('K')){if(prev.K&&members.includes(prev.K))fld.K=prev.K;else if(K&&members.includes(K))fld.K=K}
+ for(const s of fs){const p=prev[s];if(p&&members.includes(p)&&p!==fld.K&&!Object.values(fld).includes(p))fld[s]=p}
+ const ins=members.filter(p=>!Object.values(fld).includes(p)),free=fs.filter(s=>!fld[s]);
+ const cost=(p,s)=>{const a=prefOf(m,p);let c=a?(a.includes(s)?0:20):5;if(ideal&&ideal[s]){c+=ideal[s]===p?-8:Math.abs(lvl(p)-lvl(ideal[s]))*3}return c};
+ let best=null,bc=1e9;const cur={};
+ const go=(i,c)=>{if(c>=bc)return;if(i>=ins.length||!free.some(s=>!cur[s])){bc=c;best=Object.assign({},cur);return}for(const s of free){if(cur[s])continue;cur[s]=ins[i];go(i+1,c+cost(ins[i],s));delete cur[s]}};
+ go(0,0);Object.assign(fld,best||{});
+ if(sl.includes('K')&&!fld.K){const r=members.filter(p=>!Object.values(fld).includes(p));if(r.length)fld.K=r[0]}
+ return fld}
+function rechain(m,from){if(!m.lu)return;for(let q=from;q<=m.per;q++){const L=m.lu[q];if(!L)continue;const prev=q===from&&tracking(m)&&q===m.clock.half+1?m.field:(m.lu[q-1]||{});m.lu[q]=chainLineup(m,prev,Object.values(L),L.K)}}
 function buildLineup(m,prev,members,K){const sl=slots(m).map(x=>x[0]),fs=fieldSlots(m),ideal=idealOf(m),fld={};
  if(K&&sl.includes('K')&&members.includes(K))fld.K=K;
  const rest=members.filter(p=>p!==fld.K);
@@ -445,7 +454,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  const Q=[];for(let h=from;h<=P;h++)Q.push(h);
  const whole={},odd=[];for(const p of av){whole[p.id]=Math.floor(need[p.id]/QU);if(QU===2&&need[p.id]%2)odd.push(p)}
  const rk=p=>{const a=allowedOf(m,p.id);return (isK(p)?'0':'1')+(a?a.slice().sort().join(','):'~')};odd.sort((a,b)=>rk(a).localeCompare(rk(b))||late(a)-late(b)||fr(b)-fr(a));
- if(odd.length%2){const p=odd.pop();if(whole[p.id]<Q.length)whole[p.id]++}
+ {const ok=p=>whole[p.id]<Q.length&&need[p.id]+done(p.id)+1<=maxB&&need[p.id]+1<=hi[p.id];const el=odd.filter(ok),c=Math.min(Math.floor(odd.length/2),el.length),up=el.slice(0,c),dn=c?odd.filter(p=>!up.includes(p)).slice(-c):[];up.forEach(p=>whole[p.id]++);const keep=odd.filter(p=>!up.includes(p)&&!dn.includes(p));odd.length=0;odd.push(...keep);if(odd.length%2){const p=odd.pop();if(whole[p.id]<Q.length)whole[p.id]++}}/* halverwege wisselen alleen als het niet anders kan *//* geen geplande wissels halverwege: alleen per kwart */
  const pairs=[];for(let i=0;i+1<odd.length;i+=2){let a=odd[i],b=odd[i+1];if(late(a)&&!late(b))[a,b]=[b,a];pairs.push([a,b])}
  const qPairs={},pairQ={};Q.forEach(h=>qPairs[h]=[]);
  pairs.forEach((pr,j)=>{const h=Q[Q.length-1-(j%Q.length)];qPairs[h].push(pr);pr.forEach(p=>{pairQ[p.id]=h})});
@@ -479,12 +488,12 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
     if(tb-1>=minB){const inQ=new Set(mem[h].concat(qPairs[h].flat().map(q=>q.id)));const c=av.filter(q=>!inQ.has(q.id)&&!ep.includes(q.id)&&need[q.id]+done(q.id)<maxB&&(h<P||need[q.id]+done(q.id)<tb-1)).sort((u,v)=>(need[u.id]+done(u.id))-(need[v.id]+done(v.id)))[0];if(c){pr[1]=c;need[b.id]--;need[c.id]++}}}}}
  const kc={};for(let h=1;h<from;h++)if(lu[h]&&lu[h].K)kc[lu[h].K]=(kc[lu[h].K]||0)+1;
  for(const h of Q){const prev=h===1?{}:(h===from&&from===lastQ+1&&m.clock.phase!=='pre'?Object.assign({},m.field):(lu[h-1]||{}));const pk=prev.K;
-  const ide=idealOf(m),sc=id=>{const p=S.team.players.find(x=>x.id===id)||{};return (anyGK()&&!isK(p)?1000:0)+(matchable(m,mem[h].filter(x=>x!==id))?0:500)+(pk===id?-200:0)+(ide&&ide.K===id?-50:0)+(kc[id]||0)*10+seasonK(id)/600};
-  const pf={};for(const pr of qPairs[h])pf[pr[0].id]=pr[1];const cand=mem[h].concat(Object.keys(pf)),sc2=id=>sc(id)+(pf[id]?(isK(pf[id])||!anyGK()?20:400):0);const K=cand.slice().sort((a,b)=>sc2(a)-sc2(b))[0];if(K)kc[K]=(kc[K]||0)+1;
+  const ide=idealOf(m),sc=id=>{const p=S.team.players.find(x=>x.id===id)||{};return (anyGK()&&!isK(p)?1000:0)+(matchable(m,mem[h].filter(x=>x!==id))?0:500)+(pk===id?-200:0)+(ide&&ide.K===id?-50:0)+(prefOf(m,id)?300:0)-lvl(id)*15+(kc[id]||0)*10+seasonK(id)/600};
+  const pf={};for(const pr of qPairs[h])pf[pr[0].id]=pr[1];const cand=mem[h].concat(Object.keys(pf)),sc2=id=>sc(id)+(pf[id]?(isK(pf[id])||!anyGK()?20:400):0);const K=(pk&&cand.includes(pk))?pk:cand.slice().sort((a,b)=>sc2(a)-sc2(b))[0];if(K)kc[K]=(kc[K]||0)+1;
   const members=mem[h].concat(qPairs[h].map(pr=>pr[0].id));
-  lu[h]=buildLineup(m,prev,members,K);hsAll[h]=qPairs[h].map(pr=>[pr[0].id,pr[1].id])}
+  lu[h]=h===1?buildLineup(m,prev,members,K):chainLineup(m,prev,members,K);hsAll[h]=qPairs[h].map(pr=>[pr[0].id,pr[1].id])}
  m.lu=lu;m.hs=hsAll;delete m.plan;m.luSig=planSig(m)}
-function planSig(m){return 'v28'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
+function planSig(m){return 'v31'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
 function setField(m,fld){const t=ct(m),trk=tracking(m),before=Object.assign({},m.field),oldIds=Object.values(before),nv=Object.values(fld);
  if(trk){for(const p of oldIds)if(!nv.includes(p))closeSt(m,p,t);
   for(const s in fld)if(before[s]!==fld[s]){if(oldIds.includes(fld[s]))closeSt(m,fld[s],t);openSt(m,fld[s],s,t)}
@@ -500,11 +509,13 @@ function popSubs(m,h,kind){/* kind: 'q' = begin kwart h, 'h' = halverwege kwart 
  const benchNow=avail(m).filter(p=>!onField(m).includes(p.id));
  vib();
  sheet(`<h2>${kind==='q'?'Wissels '+PN(m)+' '+h:'Halverwege '+PN(m)+' '+h}</h2>${rows.length?'':'<p>Geen wissels, iedereen blijft staan.</p>'}`+rows.map(r=>`<div class="card"><b>${esc(pn(r.o))} eruit</b><br><small>Wie komt erin?</small><div class="row" style="margin-top:6px">${benchNow.map(p=>`<button data-a="pickIn" data-o="${r.o}" data-p="${p.id}" class="${U.pick[r.o]===p.id?'acc':''}" style="min-height:40px">${esc(short(p.id))}${p.id===r.def?' ✓':''}</button>`).join('')}</div></div>`).join('')+
+  (kind==='q'&&cur.K&&m.lu[h]&&m.lu[h].K&&m.lu[h].K!==cur.K?(U.pickK=m.lu[h].K,`<div class="card tip"><b>${esc(pn(cur.K))} gaat eruit, nieuwe keeper:</b><div class="row" style="margin-top:6px">${Object.values(m.lu[h]).filter(p=>p!==cur.K).map(p=>`<button data-a="pickK" data-p="${p}" class="${U.pickK===p?'acc':''}" style="min-height:40px">${esc(short(p))}${Object.values(cur).includes(p)?'':' <small>(komt erin)</small>'}</button>`).join('')}</div><small class="mut">Kies je een speler die al op het veld staat, dan neemt de invaller diens plek over. Verder schuift niemand.</small></div>`):(U.pickK=null,''))+
   `<small class="mut">✓ = volgens plan. Kies je iemand anders, dan rekent het plan de rest opnieuw uit.</small><div class="row" style="margin-top:10px"><button class="acc grow" data-a="doSubs">Voer wissels uit</button>${kind==='h'?'<button data-a="close">Later</button>':''}</div>`)}
 function doSubs(){const m=cm(),pp=U.pop;if(!pp)return;const {h,kind,rows}=pp;let dev=false;
  if(kind==='q'){const nxt=Object.assign({},m.lu[h]||{});
   for(const r of rows){const ch=U.pick[r.o];if(ch&&ch!==r.def){dev=true;const s=Object.keys(nxt).find(k=>nxt[k]===r.def);const s2=Object.keys(nxt).find(k=>nxt[k]===ch);if(s){if(s2)nxt[s2]=r.def;nxt[s]=ch}}}
-  setField(m,nxt);m.lu[h]=Object.assign({},nxt)}
+  if(U.pickK&&nxt.K!==U.pickK){const s3=Object.keys(nxt).find(k=>nxt[k]===U.pickK);if(s3){nxt[s3]=nxt.K;nxt.K=U.pickK;dev=true}}
+  setField(m,nxt);m.lu[h]=Object.assign({},nxt);m.applied=h}
  else{const f=Object.assign({},m.field);for(const r of rows){const ch=U.pick[r.o]||r.def,s=Object.keys(f).find(k=>f[k]===r.o);if(ch!==r.def)dev=true;if(s&&ch)f[s]=ch}setField(m,f);
   m.hs[h]=(m.hs[h]||[]).filter(([o])=>!rows.some(r=>r.o===o))}
  U.pop=null;close();if(dev&&h<m.per)makePlan(m,h+1);save()}
@@ -589,6 +600,7 @@ const act={
  allA:d=>{const o=d.k==='m'?S.matches[d.id]:S.trainings[d.id];for(const p of P())if(!o.att[p.id])o.att[p.id]='a';touch((d.k==='m'?'matches/':'trainings/')+d.id)},
  slot:d=>shSlot(d.s,d.q),benchP:d=>shBench(d.p,d.q),
  qtab:d=>{U.q=+d.q;render()},
+ pickK:(d,b)=>{U.pickK=d.p;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('acc',x===b))},
  pickIn:(d,b)=>{U.pick[d.o]=d.p;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('acc',x===b))},
  doSubs:()=>doSubs(),
  beh:d=>{const m=cm();m.beh=m.beh||{};if(m.beh[d.p])delete m.beh[d.p];else m.beh[d.p]=true;save()},
@@ -607,8 +619,8 @@ const act={
  out:d=>{close();const m=cm(),q=+d.q||actQ(m);U.autoQ=q;if(q&&q!==actQ(m)){delete fieldOf(m,q)[d.s];save();return}const p=m.field[d.s];if(tracking(m)){closeSt(m,p,ct(m));m.events.push({id:uid(),type:'wissel',t:ct(m),h:m.clock.half,p:null,o:p})}delete m.field[d.s];if(m.lu&&q)m.lu[q]=Object.assign({},m.field);save()},
  kick:()=>{const m=cm(),c=m.clock;if(!onField(m).length)return;Object.assign(c,{phase:'live',runAt:Date.now(),half:1,ps:0,acc:0});m.stints=[];for(const s in m.field)openSt(m,m.field[s],s,0);save()},
  pause:()=>{const c=cm().clock;if(c.runAt){c.acc=ct(cm());c.runAt=null}else c.runAt=Date.now();save()},
- endp:()=>{const m=cm(),c=m.clock;close();c.acc=ct(m);c.runAt=null;if(c.half>=m.per)act.endm();else{c.phase='rust';U.q=c.half+1;m.applied=0;if(m.lu)makePlan(m,c.half+1);save()}},
- nextp:()=>{const m=cm(),c=m.clock;close();if(m.lu)m.lu[c.half+1]=Object.assign({},m.field);m.applied=0;c.half++;U.q=c.half;c.ps=c.acc;c.runAt=Date.now();c.phase='live';save()},
+ endp:()=>{const m=cm(),c=m.clock;close();c.acc=ct(m);c.runAt=null;if(c.half>=m.per)act.endm();else{c.phase='rust';U.q=c.half+1;m.applied=0;if(m.lu){const h=c.half,exp=Object.values(m.lu[h]||{}).map(x=>{const r=((m.hs||{})[h]||[]).find(y=>y[0]===x);return r?r[1]:x}).sort().join(),now=onField(m).slice().sort().join();if(exp!==now)makePlan(m,h+1);else rechain(m,h+1)}save();if(m.lu&&pairsFor(m,c.half+1).filter(x=>!onField(m).includes(x.i)).length)popSubs(m,c.half+1,'q');else{m.applied=c.half+1;save()}}},
+ nextp:()=>{const m=cm(),c=m.clock;close();if(m.lu){m.lu[c.half+1]=Object.assign({},m.field);rechain(m,c.half+2)}m.applied=0;c.half++;U.q=c.half;c.ps=c.acc;c.runAt=Date.now();c.phase='live';save()},
  endm:()=>{const m=cm(),c=m.clock,t=ct(m);c.acc=t;c.runAt=null;c.phase='end';for(const p of onField(m))closeSt(m,p,t);save()},
  reopen:()=>{const m=cm(),c=m.clock;c.phase='rust';for(const s in m.field)openSt(m,m.field[s],s,c.acc);save()},
  auto:()=>autoLineup(cm()),
