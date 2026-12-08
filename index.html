@@ -84,7 +84,7 @@ textarea{min-height:90px}
 .stat b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference){#sh{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v31</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v32</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -352,7 +352,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 31</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 32</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -454,7 +454,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  const Q=[];for(let h=from;h<=P;h++)Q.push(h);
  const whole={},odd=[];for(const p of av){whole[p.id]=Math.floor(need[p.id]/QU);if(QU===2&&need[p.id]%2)odd.push(p)}
  const rk=p=>{const a=allowedOf(m,p.id);return (isK(p)?'0':'1')+(a?a.slice().sort().join(','):'~')};odd.sort((a,b)=>rk(a).localeCompare(rk(b))||late(a)-late(b)||fr(b)-fr(a));
- {const ok=p=>whole[p.id]<Q.length&&need[p.id]+done(p.id)+1<=maxB&&need[p.id]+1<=hi[p.id];const el=odd.filter(ok),c=Math.min(Math.floor(odd.length/2),el.length),up=el.slice(0,c),dn=c?odd.filter(p=>!up.includes(p)).slice(-c):[];up.forEach(p=>whole[p.id]++);const keep=odd.filter(p=>!up.includes(p)&&!dn.includes(p));odd.length=0;odd.push(...keep);if(odd.length%2){const p=odd.pop();if(whole[p.id]<Q.length)whole[p.id]++}}/* halverwege wisselen alleen als het niet anders kan *//* geen geplande wissels halverwege: alleen per kwart */
+ if(odd.length%2){const p=odd.pop();if(whole[p.id]<Q.length)whole[p.id]++}/* geen geplande wissels halverwege: alleen per kwart */
  const pairs=[];for(let i=0;i+1<odd.length;i+=2){let a=odd[i],b=odd[i+1];if(late(a)&&!late(b))[a,b]=[b,a];pairs.push([a,b])}
  const qPairs={},pairQ={};Q.forEach(h=>qPairs[h]=[]);
  pairs.forEach((pr,j)=>{const h=Q[Q.length-1-(j%Q.length)];qPairs[h].push(pr);pr.forEach(p=>{pairQ[p.id]=h})});
@@ -488,7 +488,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
     if(tb-1>=minB){const inQ=new Set(mem[h].concat(qPairs[h].flat().map(q=>q.id)));const c=av.filter(q=>!inQ.has(q.id)&&!ep.includes(q.id)&&need[q.id]+done(q.id)<maxB&&(h<P||need[q.id]+done(q.id)<tb-1)).sort((u,v)=>(need[u.id]+done(u.id))-(need[v.id]+done(v.id)))[0];if(c){pr[1]=c;need[b.id]--;need[c.id]++}}}}}
  const kc={};for(let h=1;h<from;h++)if(lu[h]&&lu[h].K)kc[lu[h].K]=(kc[lu[h].K]||0)+1;
  for(const h of Q){const prev=h===1?{}:(h===from&&from===lastQ+1&&m.clock.phase!=='pre'?Object.assign({},m.field):(lu[h-1]||{}));const pk=prev.K;
-  const ide=idealOf(m),sc=id=>{const p=S.team.players.find(x=>x.id===id)||{};return (anyGK()&&!isK(p)?1000:0)+(matchable(m,mem[h].filter(x=>x!==id))?0:500)+(pk===id?-200:0)+(ide&&ide.K===id?-50:0)+(prefOf(m,id)?300:0)-lvl(id)*15+(kc[id]||0)*10+seasonK(id)/600};
+  const ide=idealOf(m),sc=id=>{const p=S.team.players.find(x=>x.id===id)||{};return (anyGK()&&!isK(p)?1000:0)+(matchable(m,mem[h].filter(x=>x!==id))?0:500)+(pk===id?-200:0)+(ide&&ide.K===id?-50:0)+(prefOf(m,id)?300:0)-lvl(id)*15-(()=>{let f=0;for(let x=h+1;x<=P&&mem[x]&&mem[x].includes(id)&&!(qPairs[x]||[]).some(pr=>pr[0].id===id);x++)f++;return f*60})()+(kc[id]||0)*10+seasonK(id)/600};
   const pf={};for(const pr of qPairs[h])pf[pr[0].id]=pr[1];const cand=mem[h].concat(Object.keys(pf)),sc2=id=>sc(id)+(pf[id]?(isK(pf[id])||!anyGK()?20:400):0);const K=(pk&&cand.includes(pk))?pk:cand.slice().sort((a,b)=>sc2(a)-sc2(b))[0];if(K)kc[K]=(kc[K]||0)+1;
   const members=mem[h].concat(qPairs[h].map(pr=>pr[0].id));
   lu[h]=h===1?buildLineup(m,prev,members,K):chainLineup(m,prev,members,K);hsAll[h]=qPairs[h].map(pr=>[pr[0].id,pr[1].id])}
@@ -508,7 +508,7 @@ function popSubs(m,h,kind){/* kind: 'q' = begin kwart h, 'h' = halverwege kwart 
  U.pick={};rows.forEach(r=>U.pick[r.o]=r.def);U.pop={h,kind,rows};
  const benchNow=avail(m).filter(p=>!onField(m).includes(p.id));
  vib();
- sheet(`<h2>${kind==='q'?'Wissels '+PN(m)+' '+h:'Halverwege '+PN(m)+' '+h}</h2>${rows.length?'':'<p>Geen wissels, iedereen blijft staan.</p>'}`+rows.map(r=>`<div class="card"><b>${esc(pn(r.o))} eruit</b><br><small>Wie komt erin?</small><div class="row" style="margin-top:6px">${benchNow.map(p=>`<button data-a="pickIn" data-o="${r.o}" data-p="${p.id}" class="${U.pick[r.o]===p.id?'acc':''}" style="min-height:40px">${esc(short(p.id))}${p.id===r.def?' ✓':''}</button>`).join('')}</div></div>`).join('')+
+ sheet(`<h2>${kind==='q'?'Wissels '+PN(m)+' '+h:'Halverwege '+PN(m)+' '+h}</h2>${rows.length?'':'<p>Geen wissels, iedereen blijft staan.</p>'}`+rows.map(r=>`<div class="card"><b>${esc(pn(r.o))} eruit${kind==='h'&&cur.K===r.o?' (keeper, de invaller gaat op goal)':''}</b><br><small>Wie komt erin?</small><div class="row" style="margin-top:6px">${benchNow.map(p=>`<button data-a="pickIn" data-o="${r.o}" data-p="${p.id}" class="${U.pick[r.o]===p.id?'acc':''}" style="min-height:40px">${esc(short(p.id))}${p.id===r.def?' ✓':''}</button>`).join('')}</div></div>`).join('')+
   (kind==='q'&&cur.K&&m.lu[h]&&m.lu[h].K&&m.lu[h].K!==cur.K?(U.pickK=m.lu[h].K,`<div class="card tip"><b>${esc(pn(cur.K))} gaat eruit, nieuwe keeper:</b><div class="row" style="margin-top:6px">${Object.values(m.lu[h]).filter(p=>p!==cur.K).map(p=>`<button data-a="pickK" data-p="${p}" class="${U.pickK===p?'acc':''}" style="min-height:40px">${esc(short(p))}${Object.values(cur).includes(p)?'':' <small>(komt erin)</small>'}</button>`).join('')}</div><small class="mut">Kies je een speler die al op het veld staat, dan neemt de invaller diens plek over. Verder schuift niemand.</small></div>`):(U.pickK=null,''))+
   `<small class="mut">✓ = volgens plan. Kies je iemand anders, dan rekent het plan de rest opnieuw uit.</small><div class="row" style="margin-top:10px"><button class="acc grow" data-a="doSubs">Voer wissels uit</button>${kind==='h'?'<button data-a="close">Later</button>':''}</div>`)}
 function doSubs(){const m=cm(),pp=U.pop;if(!pp)return;const {h,kind,rows}=pp;let dev=false;
@@ -674,7 +674,7 @@ document.addEventListener('change',e=>{const k=e.target.dataset.ch;if(!k)return;
 
 U.note={};setInterval(()=>{const m0=U.v==='mx'&&cm();if(m0&&m0.clock.phase==='live'&&m0.clock.runAt){const c=m0.clock,k=m0.id+'|'+c.half;
   if(ct(m0)-c.ps>=m0.perMin*60&&!U.note[k]){U.note[k]=1;vib();if(!$('#ov').classList.contains('open'))render()}
-  else if(ct(m0)-c.ps>=m0.perMin*30&&!U.note[k+'h']&&((m0.hs&&m0.hs[c.half])||[]).some(([o,i])=>onField(m0).includes(o)&&!onField(m0).includes(i))){U.note[k+'h']=1;vib();if(!$('#ov').classList.contains('open'))render()}}},1000);
+  else if(ct(m0)-c.ps>=m0.perMin*30&&!U.note[k+'h']&&((m0.hs&&m0.hs[c.half])||[]).some(([o,i])=>onField(m0).includes(o)&&!onField(m0).includes(i))){U.note[k+'h']=1;if(U.mtab==='live'&&!$('#ov').classList.contains('open')){render();popSubs(m0,c.half,'h')}else vib()}}},1000);
 setInterval(()=>{if(U.v!=='mx'||U.mtab!=='live')return;const m=cm();if(!m||!m.clock.runAt)return;const t=ct(m);
  const c=document.querySelector('[data-clock]');if(c)c.textContent=mmss(t-m.clock.ps);
  document.querySelectorAll('[data-min]').forEach(el=>{el.textContent=mins(pmin(m,el.dataset.min,t))})},1000);
