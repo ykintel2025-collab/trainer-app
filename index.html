@@ -84,7 +84,7 @@ textarea{min-height:90px}
 .stat b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference){#sh{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v33</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v34</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -293,7 +293,7 @@ function vPrep(m){const c=m.clock;
  const ready=onField(m).length>=Math.min(n,av.length);
  h+=`<div class="row" style="margin:14px 0"><button class="acc grow" style="min-height:56px;font-size:18px" data-a="mtab" data-t="live" ${ready?'':'disabled'}>Naar wedstrijd ›</button></div>`;
  if(m.k1)h+=`<button data-a="mkplan" data-all="1" style="width:100%">Basis opnieuw laten voorstellen</button>`;
- return h}
+ if(m.clock.phase==='pre')h+=`<div class="row" style="margin-top:18px"><button class="dng" data-a="del" data-k="matches" data-id="${m.id}">Wedstrijd afgelast? Verwijderen</button></div>`;return h}
 function vLive(m){const c=m.clock,t=ct(m),[f,a]=score(m),L=m.perMin*60,qt=t-c.ps,over=c.phase==='live'&&qt>=L;
  if(!m.lu)return `<div class="card">Doe eerst <button class="acc" data-a="mtab" data-t="prep">1. Voorbereiden</button></div>`;
  wake(true);
@@ -352,7 +352,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 33</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 34</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -542,7 +542,7 @@ function shMatch(m){const n=!m;m=m||{date:today(),time:'09:00',opp:'',home:true,
  <label>Soort</label><select name="kind"><option value="comp" ${(m.kind||'comp')==='comp'?'selected':''}>Competitie</option><option value="oefen" ${m.kind==='oefen'?'selected':''}>Oefenwedstrijd (telt mee voor speeltijd)</option><option value="test" ${m.kind==='test'?'selected':''}>Test (telt nergens mee)</option></select>
  <label>Spelvorm</label><select name="sf">${formOpts(m.size,m.form)}</select>
  ${n?'':`<label>Uitslag handmatig (alleen als je niet live hebt bijgehouden)</label><div class="g2"><input name="mf" inputmode="numeric" placeholder="wij" value="${m.man?m.man[0]:''}"><input name="ma" inputmode="numeric" placeholder="zij" value="${m.man?m.man[1]:''}"></div>`}
- <div class="row" style="margin-top:14px"><button class="pri grow">Opslaan</button></div></form>`)}
+ <div class="row" style="margin-top:14px"><button class="pri grow">Opslaan</button>${n?'':`<button type="button" class="dng" data-a="del" data-k="matches" data-id="${m.id}">Afgelast / verwijderen</button>`}</div></form>`)}
 function shPlayer(p){const n=!p;p=p||{name:'',nr:'',pos:''};
  const codes=[...new Set(Object.values(FORMS).flatMap(f=>Object.values(f).flat().map(x=>x[0])))];
  sheet(`<h2>${n?'Nieuwe speler':esc(p.name)}</h2><form data-f="p" data-id="${n?'':p.id}">
