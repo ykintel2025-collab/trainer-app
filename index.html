@@ -84,7 +84,7 @@ textarea{min-height:90px}
 .stat b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference){#sh{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v36</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v37</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -352,7 +352,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 36</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 37</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -462,9 +462,8 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  const TG={};
  if((z.mode||'prio')==='gelijk'){/* hele wedstrijd eerlijk verdelen, gespeelde tijd telt mee */
   const TB2=nn*P*2,sfm=ids.reduce((x,i)=>x+mf(i),0),cap=i=>Math.min(maxB,done(i)+NB),tg={};
-  ids.forEach(i=>tg[i]=Math.min(cap(i),Math.max(Math.min(minB,cap(i)),2*Math.floor(TB2*mf(i)/sfm/2+1e-9))));/* hele kwarten */
+  ids.forEach(i=>tg[i]=Math.min(cap(i),Math.max(Math.min(minB,cap(i)),Math.floor(TB2*mf(i)/sfm+1e-9))));/* zoveel mogelijk minuten voor iedereen */
   let r=TB2-ids.reduce((x,i)=>x+tg[i],0);
-  while(r>=2){const c=ids.filter(i=>tg[i]+2<=cap(i)).sort((a,b)=>(tg[a]-TB2*mf(a)/sfm)-(tg[b]-TB2*mf(b)/sfm)||lv[b]-lv[a])[0];if(!c)break;tg[c]+=2;r-=2}
   while(r>0){const c=ids.filter(i=>tg[i]<cap(i)).sort((a,b)=>(tg[a]-TB2*mf(a)/sfm)-(tg[b]-TB2*mf(b)/sfm)||lv[b]-lv[a])[0];if(!c)break;tg[c]++;r--}
   Object.assign(TG,tg);ids.forEach(i=>nd[i]=Math.max(0,Math.min(NB,tg[i]-done(i))));
   let t2=ids.reduce((x,i)=>x+nd[i],0);const TT=nn*NB;
@@ -494,7 +493,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  const rg={};ids.forEach(i=>{const a=prefOf(m,i);if(a){const k=a.slice().sort().join();(rg[k]=rg[k]||{n:a.length,ps:[]}).ps.push(i)}});const rgs=Object.values(rg).filter(g=>g.ps.length>g.n);
  const prevOn=new Set(Object.values(prevF)),idl=new Set(Object.values(idL));
  const score=()=>{let s=0;for(let b=0;b<NB;b++){let ls=0,weak=0,top=0,ins=0;for(const i of ids)if(on[i][b]){ls+=lv[i];if(lv[i]<=1)weak++;if(lv[i]===maxL)top++;if(b===0?(from>1&&!prevOn.has(i)):!on[i][b-1])ins++;if(from===1&&b<2&&idl.has(i))s-=3}
-   s+=(ls-avgS)*(ls-avgS)*1.5+(weak>1?(weak-1)*6:0)+(tops.length>1&&!top?15:0)+ins*((g0+b)%2?25:1);
+   s+=(ls-avgS)*(ls-avgS)*1.5+(weak>1?(weak-1)*6:0)+(tops.length>1&&!top?15:0)+((g0+b)%2?(ins?40+ins*2:0):ins);
    for(const g of rgs){const c=g.ps.filter(i=>on[i][b]).length;if(c>g.n)s+=(c-g.n)*40}}return s};
  {let seed=ids.join('').split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
   let cur=score(),best=cur,bestOn=JSON.stringify(on);const IT=NB>1?12000:0;
@@ -508,7 +507,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
   F=(g0+b===0)?buildLineup(m,{},mem2,K):chainLineup(m,F,mem2,K,(g0+b)%2===0);lin.push(F)}
  for(let q=from;q<=P;q++){const b0=(q-from)*2,A=lin[b0]||{},B=lin[b0+1]||A;lu[q]=Object.assign({},A);hsAll[q]=Object.keys(B).filter(s=>A[s]!==B[s]&&B[s]&&!Object.values(A).includes(B[s])).map(s=>[A[s],B[s]]).filter(x=>x[0])}
  m.lu=lu;m.hs=hsAll;delete m.plan;m.luSig=planSig(m)}
-function planSig(m){return 'v36'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
+function planSig(m){return 'v37'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
 function setField(m,fld){const t=ct(m),trk=tracking(m),before=Object.assign({},m.field),oldIds=Object.values(before),nv=Object.values(fld);
  if(trk){for(const p of oldIds)if(!nv.includes(p))closeSt(m,p,t);
   for(const s in fld)if(before[s]!==fld[s]){if(oldIds.includes(fld[s]))closeSt(m,fld[s],t);openSt(m,fld[s],s,t)}
