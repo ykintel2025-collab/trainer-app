@@ -84,7 +84,7 @@ textarea{min-height:90px}
 .stat b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}
 @media (prefers-reduced-motion:no-preference){#sh{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v35</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v36</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -165,7 +165,7 @@ const res=m=>{const [f,a]=score(m);return f>a?'W':f<a?'V':'G'};
 const openSt=(m,p,s,t)=>m.stints.push({p,s,a:t,b:null});
 const closeSt=(m,p,t)=>{for(const s of m.stints)if(s.p===p&&s.b==null)s.b=t};
 const formOpts=(size,form)=>Object.entries(FORMS).map(([n,f])=>Object.keys(f).map(k=>`<option value="${n}|${k}" ${+n===+size&&k===form?'selected':''}>${n} tegen ${n} · ${k}</option>`).join('')).join('');
-const save=()=>{const m=cm(),q=U.autoQ;U.autoQ=0;if(m&&q){const L0=q===actQ(m)?m.field:(m.lu||{})[q];if(L0&&L0.K){const pk=S.team.players.find(x=>x.id===L0.K);if(pk&&!pk.gk){m.gkx=m.gkx||{};m.gkx[pk.id]=true}}}if(m&&m.lu&&q){if(q===actQ(m))m.lu[q]=Object.assign({},m.field);if(q===1&&m.clock.phase==='pre')m.k1=true;if(q<m.per&&m.clock.phase!=='end')makePlan(m,q+1)}touch('matches/'+U.mid)};
+const save=()=>{const m=cm(),q=U.autoQ;U.autoQ=0;if(m&&q){const L0=q===actQ(m)?m.field:(m.lu||{})[q];}if(m&&m.lu&&q){if(q===actQ(m))m.lu[q]=Object.assign({},m.field);if(q===1&&m.clock.phase==='pre')m.k1=true;if(q<m.per&&m.clock.phase!=='end')makePlan(m,q+1)}touch('matches/'+U.mid)};
 const LV={1:'Beginner',2:'Gemiddeld',3:'Sterk',4:'Top'};
 const POSN={K:'Keeper',LV:'Linksachter',RV:'Rechtsachter',CV:'Centrale verdediger',V:'Verdediger',LM:'Linkermiddenvelder',RM:'Rechtermiddenvelder',CM:'Centrale middenvelder',M:'Middenvelder',LA:'Linksbuiten',RA:'Rechtsbuiten',SP:'Spits',A:'Achter',L:'Links',R:'Rechts',S:'Spits'};
 const usedForm=()=>{if(S.team.coords){const c=S.team.coords.c;return ['LV','CV','RV','LM','CM','RM','LA','SP','RA']}const f=(S.team.ideal&&S.team.ideal.form)||S.team.form,z=+((S.team.ideal&&S.team.ideal.size)||S.team.size);return ((FORMS[z]||FORMS[6])[f]||Object.values(FORMS[z]||FORMS[6])[0]).map(x=>x[0]).filter(c=>c!=='K')};
@@ -352,7 +352,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 35</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 36</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -379,7 +379,7 @@ function render(){
  $('#app').innerHTML=U.v==='mx'?vMX():U.v==='t'?vT():U.v==='p'?vP():U.v==='s'?vS():vM()}
 
 /* ---------- wisselplan per periode ---------- */
-const isK=p=>!!(p&&((()=>{const m=U.mid&&S.matches[U.mid];return m&&m.gkx&&m.gkx[p.id]})()||p.gk||(p.pos||'').toUpperCase().split(/[ ,\/]+/).includes('K')));
+const isK=p=>!!(p&&(p.gk||(p.pos||'').toUpperCase().split(/[ ,\/]+/).includes('K')));
 const anyGK=()=>P().some(isK);
 function planEntry(m,h,id){const L=(m.lu&&m.lu[h])||{},hs=(m.hs&&m.hs[h])||[];
  if(Object.values(L).includes(id)){if(hs.some(x=>x[0]===id))return '1';return L.K===id?'K':'F'}
@@ -477,10 +477,11 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
   for(let k=0;k<50;k++){let ch=false;for(const a of ids)for(const b of ids)if(nd[a]===nd[b]+1&&lv[a]<lv[b]&&Math.abs(mf(a)-mf(b))<.01&&nd[a]<=hi[b]){nd[a]--;nd[b]++;ch=true}if(!ch)break}}
  let K1=null,K2=null,kS=NB;
  if(hasK){const ks=id=>(isK(pl(id))?-100:0)+(idL.K===id?-60:0)+(prefOf(m,id)?300:0)+(lv[id]>=4?60:0)-lv[id]*3+seasonK(id)/600;
-  K1=prevF.K&&ids.includes(prevF.K)?prevF.K:(from===1?ids.filter(i=>nd[i]>=2).sort((a,b)=>ks(a)-ks(b))[0]:null);
+  const el=ids.filter(i=>isK(pl(i))),kp=el.length?el:ids;
+  K1=prevF.K&&ids.includes(prevF.K)?prevF.K:(from===1?(kp.filter(i=>nd[i]>=2).sort((a,b)=>ks(a)-ks(b))[0]||kp.sort((a,b)=>ks(a)-ks(b))[0]):null);
   if(K1&&nd[K1]%2&&nd[K1]<NB){const up=nd[K1]+1<=hi[K1],d=ids.filter(i=>i!==K1&&(up?nd[i]%2===0&&nd[i]>lo[i]:nd[i]%2===0&&nd[i]<hi[i])).sort((a,b)=>up?((done(b)+nd[b]-(TG[b]||0))-(done(a)+nd[a]-(TG[a]||0))||lv[b]-lv[a]):((done(a)+nd[a]-(TG[a]||0))-(done(b)+nd[b]-(TG[b]||0))||lv[b]-lv[a]))[0];if(d){if(up){nd[K1]++;nd[d]--}else{nd[K1]--;nd[d]++}}}
   kS=K1?Math.min(nd[K1],NB):0;
-  if(kS<NB){const r=NB-kS,c=ids.filter(i=>i!==K1);K2=c.filter(i=>nd[i]>=r).sort((a,b)=>ks(a)-ks(b))[0]||c.sort((a,b)=>nd[b]-nd[a])[0];
+  if(kS<NB){const r=NB-kS,c=(kp.filter(i=>i!==K1).length?kp:ids).filter(i=>i!==K1);K2=c.filter(i=>nd[i]>=r).sort((a,b)=>ks(a)-ks(b))[0]||c.sort((a,b)=>nd[b]-nd[a])[0];
    if(K2&&nd[K2]<r){const g=r-nd[K2];nd[K2]=r;for(let k=0;k<g;k++){const d=ids.filter(i=>i!==K2&&i!==K1&&nd[i]>0).sort((a,b)=>nd[b]-nd[a])[0];if(d)nd[d]--}}}}
  const forced=(i,b)=>(i===K1&&b<kS)||(i===K2&&b>=kS);
  const on={};ids.forEach(i=>on[i]=new Array(NB).fill(0));
@@ -507,7 +508,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
   F=(g0+b===0)?buildLineup(m,{},mem2,K):chainLineup(m,F,mem2,K,(g0+b)%2===0);lin.push(F)}
  for(let q=from;q<=P;q++){const b0=(q-from)*2,A=lin[b0]||{},B=lin[b0+1]||A;lu[q]=Object.assign({},A);hsAll[q]=Object.keys(B).filter(s=>A[s]!==B[s]&&B[s]&&!Object.values(A).includes(B[s])).map(s=>[A[s],B[s]]).filter(x=>x[0])}
  m.lu=lu;m.hs=hsAll;delete m.plan;m.luSig=planSig(m)}
-function planSig(m){return 'v35'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
+function planSig(m){return 'v36'+(Z().mode||'prio')+JSON.stringify(m.beh||{})+JSON.stringify(m.coords||0)+JSON.stringify(S.team.ideal||0)+avail(m).map(p=>p.id+':'+lvl(p.id)+':'+((S.team.players.find(x=>x.id===p.id)||{}).only||[]).join('/')+(isK(p)?'k':'')+':'+Math.round(factor(p.id)*100)+(m.att[p.id]==='l'?'l':'')).sort().join(',')}
 function setField(m,fld){const t=ct(m),trk=tracking(m),before=Object.assign({},m.field),oldIds=Object.values(before),nv=Object.values(fld);
  if(trk){for(const p of oldIds)if(!nv.includes(p))closeSt(m,p,t);
   for(const s in fld)if(before[s]!==fld[s]){if(oldIds.includes(fld[s]))closeSt(m,fld[s],t);openSt(m,fld[s],s,t)}
@@ -523,7 +524,7 @@ function popSubs(m,h,kind){/* kind: 'q' = begin kwart h, 'h' = halverwege kwart 
  const benchNow=avail(m).filter(p=>!onField(m).includes(p.id));
  vib();
  sheet(`<h2>${kind==='q'?'Wissels '+PN(m)+' '+h:'Halverwege '+PN(m)+' '+h}</h2>${rows.length?'':'<p>Geen wissels, iedereen blijft staan.</p>'}`+rows.map(r=>`<div class="card"><b>${esc(pn(r.o))} eruit${kind==='h'&&cur.K===r.o?' (keeper, de invaller gaat op goal)':''}</b><br><small>Wie komt erin?</small><div class="row" style="margin-top:6px">${benchNow.map(p=>`<button data-a="pickIn" data-o="${r.o}" data-p="${p.id}" class="${U.pick[r.o]===p.id?'acc':''}" style="min-height:40px">${esc(short(p.id))}${p.id===r.def?' ✓':''}</button>`).join('')}</div></div>`).join('')+
-  (kind==='q'&&cur.K&&m.lu[h]&&m.lu[h].K&&m.lu[h].K!==cur.K?(U.pickK=m.lu[h].K,`<div class="card tip"><b>${esc(pn(cur.K))} gaat eruit, nieuwe keeper:</b><div class="row" style="margin-top:6px">${Object.values(m.lu[h]).filter(p=>p!==cur.K).map(p=>`<button data-a="pickK" data-p="${p}" class="${U.pickK===p?'acc':''}" style="min-height:40px">${esc(short(p))}${Object.values(cur).includes(p)?'':' <small>(komt erin)</small>'}</button>`).join('')}</div><small class="mut">Kies je een speler die al op het veld staat, dan neemt de invaller diens plek over. Verder schuift niemand.</small></div>`):(U.pickK=null,''))+
+  (kind==='q'&&cur.K&&m.lu[h]&&m.lu[h].K&&m.lu[h].K!==cur.K?(U.pickK=m.lu[h].K,`<div class="card tip"><b>${esc(pn(cur.K))} gaat eruit, nieuwe keeper:</b><div class="row" style="margin-top:6px">${(x=>x.some(p=>isK(S.team.players.find(y=>y.id===p)))?x.filter(p=>isK(S.team.players.find(y=>y.id===p))):x)(Object.values(m.lu[h]).filter(p=>p!==cur.K)).map(p=>`<button data-a="pickK" data-p="${p}" class="${U.pickK===p?'acc':''}" style="min-height:40px">${esc(short(p))}${Object.values(cur).includes(p)?'':' <small>(komt erin)</small>'}</button>`).join('')}</div><small class="mut">Kies je een speler die al op het veld staat, dan neemt de invaller diens plek over. Verder schuift niemand.</small></div>`):(U.pickK=null,''))+
   `<small class="mut">✓ = volgens plan. Kies je iemand anders, dan rekent het plan de rest opnieuw uit.</small><div class="row" style="margin-top:10px"><button class="acc grow" data-a="doSubs">Voer wissels uit</button>${kind==='h'?'<button data-a="close">Later</button>':''}</div>`)}
 function doSubs(){const m=cm(),pp=U.pop;if(!pp)return;const {h,kind,rows}=pp;let dev=false;
  if(kind==='q'){const nxt=Object.assign({},m.lu[h]||{});
