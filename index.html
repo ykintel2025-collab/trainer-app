@@ -92,7 +92,7 @@ details.dd>summary small{display:block;font-weight:400;margin-top:2px}
 details.dd .ddb{padding:0 10px 10px}
 details.dd .ddb .card{box-shadow:none;margin:0}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v39</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v40</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -114,7 +114,7 @@ const FORMS={
 const DAYS=['zo','ma','di','wo','do','vr','za'],MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
 const fdate=d=>{if(!d)return'';const x=new Date(d+'T12:00');return DAYS[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const cd=(q,L)=>q>L?'+'+mmss(q-L):mmss(Math.ceil(L-q));const mmss=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const mins=s=>Math.floor((s||0)/60)+"'";
 const minute=t=>t==null?'':(Math.floor(t/60)+1)+"'";
 
@@ -311,7 +311,7 @@ function vPrep(m){const c=m.clock;
 function vLive(m){const c=m.clock,t=ct(m),[f,a]=score(m),L=m.perMin*60,qt=t-c.ps,over=c.phase==='live'&&qt>=L;
  if(!m.lu)return `<div class="card">Doe eerst <button class="acc" data-a="mtab" data-t="prep">1. Voorbereiden</button></div>`;
  wake(true);
- let h=`<div class="card"><div class="ctl"><div><div class="clock" data-clock>${mmss(qt)}</div><small>${c.phase==='pre'?'Klaar voor de aftrap':c.phase==='end'?'Afgelopen':PN(m).replace(/^./,x=>x.toUpperCase())+' '+c.half+' van '+m.per+(c.phase==='live'&&!c.runAt?' · pauze':'')}</small></div><div><div class="score">${f} - ${a}</div><small>wij - ${esc(m.opp||'zij')}</small></div></div>`;
+ let h=`<div class="card"><div class="ctl"><div><div class="clock" data-clock>${cd(qt,L)}</div><small>${c.phase==='pre'?'Klaar voor de aftrap':c.phase==='end'?'Afgelopen':PN(m).replace(/^./,x=>x.toUpperCase())+' '+c.half+' van '+m.per+' · '+fm(m.perMin)+' min'+(c.phase==='live'&&!c.runAt?' · pauze':'')}</small></div><div><div class="score">${f} - ${a}</div><small>wij - ${esc(m.opp||'zij')}</small></div></div>`;
  let big='';
  if(c.phase==='pre')big=`<button class="acc" data-a="kick">Aftrap</button>`;
  else if(c.phase==='live')big=`<button class="${over?'acc':'pri'}" data-a="endp">${c.half>=m.per?'Einde wedstrijd':'Einde '+PN(m)+' '+c.half}</button>`;
@@ -366,7 +366,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 39</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 40</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -556,6 +556,7 @@ function shMatch(m){const n=!m;m=m||{date:today(),time:'09:00',opp:'',home:true,
  <div class="g2"><div><label>Thuis / uit</label><select name="home"><option value="1" ${m.home?'selected':''}>Thuis</option><option value="0" ${m.home?'':'selected'}>Uit</option></select></div><div><label>Locatie</label><input name="loc" value="${esc(m.loc)}"></div></div>
  <label>Soort</label><select name="kind"><option value="comp" ${(m.kind||'comp')==='comp'?'selected':''}>Competitie</option><option value="oefen" ${m.kind==='oefen'?'selected':''}>Oefenwedstrijd (telt mee voor speeltijd)</option><option value="test" ${m.kind==='test'?'selected':''}>Test (telt nergens mee)</option></select>
  <label>Spelvorm</label><select name="sf">${formOpts(m.size,m.form)}</select>
+ <label>Minuten per ${m.per===2?'helft':'kwart'} (alleen deze wedstrijd)</label><input name="pm" inputmode="decimal" value="${fm(m.perMin||S.team.perMin)}" ${m.clock&&m.clock.phase!=='pre'?'disabled':''}>
  ${n?'':`<label>Uitslag handmatig (alleen als je niet live hebt bijgehouden)</label><div class="g2"><input name="mf" inputmode="numeric" placeholder="wij" value="${m.man?m.man[0]:''}"><input name="ma" inputmode="numeric" placeholder="zij" value="${m.man?m.man[1]:''}"></div>`}
  <div class="row" style="margin-top:14px"><button class="pri grow">Opslaan</button>${n?'':`<button type="button" class="dng" data-a="del" data-k="matches" data-id="${m.id}">Afgelast / verwijderen</button>`}</div></form>`)}
 function shPlayer(p){const n=!p;p=p||{name:'',nr:'',pos:''};
@@ -689,6 +690,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Obj
  if(f.dataset.f==='m'){const [n,fm]=d.sf.split('|');let m=id&&S.matches[id];
   if(!m){const nid=uid();U.mtab='aanw';m=S.matches[nid]={id:nid,att:{},field:{},clock:{acc:0,runAt:null,half:1,ps:0,phase:'pre'},stints:[],events:[],note:'',man:null,per:S.team.per,perMin:S.team.perMin}}
   Object.assign(m,{opp:d.opp.trim(),date:d.date,time:d.time,home:d.home==='1',loc:d.loc.trim(),kind:d.kind||'comp'});
+  if(d.pm!==undefined&&m.clock.phase==='pre'){const pm=+String(d.pm).replace(',','.');if(pm>0&&pm<=45&&pm!==m.perMin){m.perMin=pm;if(m.lu)makePlan(m,m.k1?2:1)}}
   if(+n!==m.size||fm!==m.form){if(m.size){U.mid=m.id;setForm(d.sf)}else{m.size=+n;m.form=fm}}
   m.man=(d.mf!==undefined&&d.mf!==''&&d.ma!=='')?[+d.mf||0,+d.ma||0]:null;
   close();U.v='mx';U.mid=m.id;touch('matches/'+m.id)}
@@ -704,7 +706,7 @@ U.note={};setInterval(()=>{const m0=U.v==='mx'&&cm();if(m0&&m0.clock.phase==='li
   if(ct(m0)-c.ps>=m0.perMin*60&&!U.note[k]){U.note[k]=1;vib();if(!$('#ov').classList.contains('open'))render()}
   else if(ct(m0)-c.ps>=m0.perMin*30&&!U.note[k+'h']&&((m0.hs&&m0.hs[c.half])||[]).some(([o,i])=>onField(m0).includes(o)&&!onField(m0).includes(i))){U.note[k+'h']=1;if(U.mtab==='live'&&!$('#ov').classList.contains('open')){render();popSubs(m0,c.half,'h')}else vib()}}},1000);
 setInterval(()=>{if(U.v!=='mx'||U.mtab!=='live')return;const m=cm();if(!m||!m.clock.runAt)return;const t=ct(m);
- const c=document.querySelector('[data-clock]');if(c)c.textContent=mmss(t-m.clock.ps);
+ const c=document.querySelector('[data-clock]');if(c)c.textContent=cd(t-m.clock.ps,m.perMin*60);
  document.querySelectorAll('[data-min]').forEach(el=>{el.textContent=mins(pmin(m,el.dataset.min,t))})},1000);
 
 /* import via link (#import=...) */
