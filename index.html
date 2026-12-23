@@ -92,13 +92,16 @@ details.dd>summary small{display:block;font-weight:400;margin-top:2px}
 details.dd .ddb{padding:0 10px 10px}
 details.dd .ddb .card{box-shadow:none;margin:0}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v40</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v41</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
 <div id="ov"><div id="sh"></div></div>
 <script>
 {
-const LS='jo10trainer_v1';
+const LST='jo10trainer_tour',HASTOUR=(()=>{try{return !!localStorage.getItem(LST)}catch(e){return false}})();
+const TOUR=HASTOUR&&(()=>{try{return localStorage.getItem('jo10trainer_prof')==='tour'}catch(e){return false}})();
+const LS=TOUR?LST:'jo10trainer_v1';
+const setProf=p=>{try{localStorage.setItem('jo10trainer_prof',p)}catch(e){}location.reload()};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -109,6 +112,9 @@ const FORMS={
     '3-2':[['K',50,90],['LV',18,68],['CV',50,72],['RV',82,68],['LA',32,30],['RA',68,30]],
     '2-2-1':[['K',50,90],['LV',27,72],['RV',73,72],['LM',27,46],['RM',73,46],['SP',50,20]],
     '1-3-1':[['K',50,90],['V',50,72],['LM',18,48],['CM',50,48],['RM',82,48],['SP',50,20]]},
+ 5:{'1-2-1':[['K',50,90],['V',50,70],['LM',22,46],['RM',78,46],['SP',50,20]],
+    '2-1-1':[['K',50,90],['LV',28,70],['RV',72,70],['M',50,46],['SP',50,20]],
+    '2-2':[['K',50,90],['LV',28,68],['RV',72,68],['LA',28,28],['RA',72,28]]},
  8:{'3-3-1':[['K',50,90],['LV',20,72],['CV',50,75],['RV',80,72],['LM',20,48],['CM',50,50],['RM',80,48],['SP',50,20]],
     '2-3-2':[['K',50,90],['LV',30,73],['RV',70,73],['LM',18,50],['CM',50,52],['RM',82,50],['LA',32,24],['RA',68,24]]}};
 const DAYS=['zo','ma','di','wo','do','vr','za'],MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
@@ -138,6 +144,7 @@ async function flush(){
 function applyDoc(p,data){if(dirty.has(p)||!data)return false;const l=objAt(p);if(l&&(l.u||0)>=(data.u||0))return false;
  const [c,id]=p.split('/');const d=clone(data);if(c==='team')S.team=d;else S[c][id]=d;return true}
 async function connect(){
+ if(TOUR){setSync('Toernooi · op toestel');return}
  try{db=await claude.use('db')}catch(e){db=null}
  if(!db){setSync('Op dit toestel');return}
  const to=setTimeout(()=>setSync('Server nog niet bereikbaar'),10000);
@@ -250,12 +257,13 @@ function vM(){
   return `<button class="mrow" data-a="openM" data-id="${m.id}"><span class="t">${esc(m.time||'')}</span><span class="grow"><b>${m.kind==='test'?'<span class="tag">TEST</span> ':m.kind==='oefen'?'<span class="tag">oefen</span> ':''}${m.home?'Thuis':'Uit'}: ${esc(m.opp||'Tegenstander')}</b><br><small>${fdate(m.date)}${m.loc?' · '+esc(m.loc):''}</small></span>${fin||lv?`<span class="sc">${f}-${a}</span> <span class="tag ${fin?res(m):''}">${fin?res(m):'live'}</span>`:''}</button>`};
  const dc=done.filter(m=>m.kind!=='oefen');const w=dc.filter(m=>res(m)==='W').length,g=dc.filter(m=>res(m)==='G').length,v=dc.filter(m=>res(m)==='V').length;
  const gf=dc.reduce((a,m)=>a+score(m)[0],0),ga=dc.reduce((a,m)=>a+score(m)[1],0);
- return `<div class="row"><h2 class="grow">Wedstrijden</h2><button data-a="newTest">+ Test</button><button class="pri" data-a="newM">+ Wedstrijd</button></div>
+ const ti=TOUR&&S.tourInfo?`<div class="card" style="border:2px solid #f2c44c;margin-bottom:12px"><b>${esc(S.tourInfo.title||'Toernooi')}</b><br><small>${fdate(S.tourInfo.date)} · aanwezig ${esc(S.tourInfo.arrive||'')} · prijsuitreiking ${esc(S.tourInfo.end||'')}</small><br><small>${esc(S.tourInfo.fmt||'')} · wedstrijden van ${S.tourInfo.dur||''} min (2×${fm((S.tourInfo.dur||20)/2)})</small>${Ms().length?'':'<p class="mut" style="margin:8px 0 0">Schema volgt. Voeg wedstrijden toe met + Wedstrijd.</p>'}<div class="row" style="margin-top:10px"><button data-a="swTour" class="grow">‹ Terug naar eigen team</button><button class="dng" data-a="delTour" style="font-size:14px">Toernooi wissen</button></div></div>`:'';
+ return `${ti}<div class="row"><h2 class="grow">${TOUR?'Toernooiwedstrijden':'Wedstrijden'}</h2>${TOUR?'':'<button data-a="newTest">+ Test</button>'}<button class="pri" data-a="newM">+ Wedstrijd</button></div>
  ${done.length?`<div class="stat" style="margin-bottom:12px"><div><b>${dc.length}</b><small>gespeeld</small></div><div><b>${w}-${g}-${v}</b><small>W-G-V</small></div><div><b>${gf}-${ga}</b><small>doelpunten</small></div><div><b>${w*3+g}</b><small>punten</small></div></div>`:''}
  <h3>Komend</h3>${up.map(row).join('')||'<p class="empty">Geen wedstrijden gepland.</p>'}
  ${done.length?'<h3>Gespeeld</h3>'+done.slice().reverse().map(row).join(''):''}
  ${tests.length?'<div class="row" style="margin-top:16px"><h3 class="grow" style="margin:0">Testwedstrijden <small>(tellen nergens mee)</small></h3><button class="dng" data-a="delTests" style="min-height:36px;font-size:14px">Verwijder alle tests</button></div>'+tests.slice().reverse().map(row).join(''):''}
- <p class="mut">De officiële stand staat in de Voetbal.nl-app; hier staan je eigen uitslagen.</p>`}
+ ${TOUR?'':'<p class="mut">De officiële stand staat in de Voetbal.nl-app; hier staan je eigen uitslagen.</p>'}`}
 
 function pairsFor(m,q){const L=(m.lu&&m.lu[q])||{},prev=q===1?{}:(m.clock.phase==='rust'&&q===m.clock.half+1?m.field:(m.lu[q-1]||{})),pv=Object.values(prev),lv=Object.values(L);
  const outs=pv.filter(p=>!lv.includes(p)),res=[];
@@ -290,7 +298,7 @@ function vPrep(m){const c=m.clock;
  const ps0=P(),cn=v=>ps0.filter(p=>m.att[p.id]===v).length,open0=ps0.length-cn('a')-cn('l')-cn('x')-cn('z');
  let h=det('att',`Wie is er? <small>${cn('a')} op tijd${cn('l')?' · '+cn('l')+' te laat':''}${cn('x')+cn('z')?' · '+(cn('x')+cn('z'))+' afwezig/ziek':''}${open0?' · <b style="color:var(--no)">'+open0+' nog invullen</b>':''}</small>`,attList('m',m),open0>0);
  if(!m.lu)return h;
- h+=`<h3>Basis (kwart 1): jij kiest <small>tik op een speler om te wisselen of van plek te ruilen</small></h3>`+pitchHtml(m,m.field,1,true);
+ h+=`<h3>Basis (${PN(m)} 1): jij kiest <small>tik op een speler om te wisselen of van plek te ruilen</small></h3>`+pitchHtml(m,m.field,1,true);
  const bq=av.filter(p=>!onField(m).includes(p.id));
  {const id=S.team.ideal,same=id&&id.form===m.form&&JSON.stringify(Object.entries(id.slots).sort())===JSON.stringify(Object.entries(m.field).sort());
   h+=`<div class="row" style="margin:-2px 0 8px"><button data-a="saveIdeal" style="min-height:36px;font-size:14px">${same?'✓ Dit is je sterkste opstelling':'Bewaar als sterkste opstelling'}</button>${id&&!same?'<small class="mut">wissels houden rekening met je bewaarde sterkste opstelling</small>':''}</div>`}
@@ -366,7 +374,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 40</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 41</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -387,7 +395,10 @@ function vS(){
   `</table></div><p class="mut">Wedstr./Train. = aanwezig van keren dat aanwezigheid is ingevuld (ziek/blessure telt als afwezig). % = speelminuten t.o.v. gespeelde tijd in wedstrijden waarbij de speler er was. Inzet = trainingsopkomst over de ingestelde periode (te laat telt half, ziek telt als afwezig).</p>`}
 
 function render(){
- $('#ttl').innerHTML=`Trainer <b>${esc(S.team.name)}</b>`;
+ $('#ttl').innerHTML=TOUR?`Toernooi <b>${esc(S.team.name)}</b>`:`Trainer <b>${esc(S.team.name)}</b>`;
+ const tb=$('#tourBtn');if(tb){tb.style.display=HASTOUR?'':'none';tb.textContent=TOUR?'‹ Eigen team':'Toernooi ›'}
+ document.querySelector('header').style.background=TOUR?'#b8860b':'';
+ const tn=document.querySelector('nav [data-v=t]');if(tn)tn.style.display=TOUR?'none':'';
  const nv=U.v==='mx'?'m':U.v;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));
  $('#app').innerHTML=U.v==='mx'?vMX():U.v==='t'?vT():U.v==='p'?vP():U.v==='s'?vS():vM()}
@@ -634,6 +645,8 @@ const act={
  doSubs:()=>doSubs(),
  beh:d=>{const m=cm();m.beh=m.beh||{};if(m.beh[d.p])delete m.beh[d.p];else m.beh[d.p]=true;save()},
  halfSub:()=>{const m=cm(),h=m.clock.half,f=Object.assign({},m.field);for(const [o,i] of (m.hs[h]||[])){const s2=Object.keys(f).find(k=>f[k]===o);if(s2&&!Object.values(f).includes(i))f[s2]=i}setField(m,f);U.autoQ=h;save()},
+ swTour:()=>setProf(TOUR?'main':'tour'),
+ delTour:(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nogmaals';return}try{localStorage.removeItem(LST);localStorage.setItem('jo10trainer_prof','main')}catch(e){}location.reload()},
  delTests:(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nogmaals';return}for(const m of Object.values(S.matches))if(m.kind==='test'&&!m.del){m.del=true;U.autoQ=0;touch('matches/'+m.id,true)}render()},
  saveIdeal:()=>{const m=cm();S.team.ideal={form:m.form,size:m.size,slots:Object.assign({},m.field)};touch('team/main',true);if(m.lu){makePlan(m,m.k1?2:1)}save()},
  newTest:()=>{const tc=S.team.coords,id=uid(),d=new Date(),tm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.matches[id]={id,kind:'test',date:today(),time:tm,opp:'Testwedstrijd',home:true,loc:'',size:S.team.size,form:S.team.form,per:S.team.per,perMin:S.team.perMin,att:{},field:{},clock:{acc:0,runAt:null,half:1,ps:0,phase:'pre'},stints:[],events:[],note:'',man:null,coords:tc&&tc.form===S.team.form?JSON.parse(JSON.stringify(tc.c)):undefined};U.v='mx';U.mid=id;U.mtab='';touch('matches/'+id)},
@@ -709,6 +722,15 @@ setInterval(()=>{if(U.v!=='mx'||U.mtab!=='live')return;const m=cm();if(!m||!m.cl
  const c=document.querySelector('[data-clock]');if(c)c.textContent=cd(t-m.clock.ps,m.perMin*60);
  document.querySelectorAll('[data-min]').forEach(el=>{el.textContent=mins(pmin(m,el.dataset.min,t))})},1000);
 
+/* toernooi via link (#tour=...) */
+try{const h=location.hash;if(h.indexOf('#tour=')===0){
+ const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(6))))));
+ if(o&&o.team){let cur=null;try{cur=JSON.parse(localStorage.getItem(LST)||'null')}catch(e){}
+  if(!cur||!cur.team||(o.tourInfo&&cur.tourInfo&&o.tourInfo.id!==cur.tourInfo.id))cur={team:o.team,matches:{},trainings:{},tourInfo:o.tourInfo};
+  for(const id in (o.matches||{}))if(!cur.matches[id])cur.matches[id]=o.matches[id];
+  if(o.tourInfo)cur.tourInfo=Object.assign({},cur.tourInfo,o.tourInfo);
+  localStorage.setItem(LST,JSON.stringify(cur));localStorage.setItem('jo10trainer_prof','tour')}
+ history.replaceState(null,'',location.pathname+location.search);location.reload()}}catch(e){}
 /* import via link (#import=...) */
 try{const h=location.hash;if(h.indexOf('#import=')===0){
  const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h.slice(8))))));const n=Date.now();
