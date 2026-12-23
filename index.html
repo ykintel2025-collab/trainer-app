@@ -35,8 +35,8 @@ small,.mut{color:var(--mut);font-size:14px;font-weight:500}
 .sc{font:700 24px 'Barlow Condensed',sans-serif;white-space:nowrap}
 .tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
 .W{background:var(--ok);color:#fff}.G{background:var(--late);color:#fff}.V{background:var(--no);color:#fff}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:6;padding-bottom:env(safe-area-inset-bottom)}
-nav button{border:0;border-radius:0;background:none;min-height:60px;font-size:15px;color:var(--mut);padding:4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;border-radius:0;background:none;min-height:60px;font-size:14px;color:var(--mut);padding:4px}
 nav button.on{color:var(--blue2);box-shadow:inset 0 3px 0 var(--yel)}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 12px}
 .tabs button.on{background:var(--blue2);color:#fff}
@@ -92,9 +92,9 @@ details.dd>summary small{display:block;font-weight:400;margin-top:2px}
 details.dd .ddb{padding:0 10px 10px}
 details.dd .ddb .card{box-shadow:none;margin:0}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v41</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v42</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
-<nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button></nav>
+<nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button><button data-a="nav" data-v="tour" id="navTour" style="color:#b8860b;font-weight:700">Toernooi</button></nav>
 <div id="ov"><div id="sh"></div></div>
 <script>
 {
@@ -374,7 +374,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 41</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 42</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -394,6 +394,16 @@ function vS(){
   sorted.map(s=>`<tr><td>${esc(s.p.name)}</td><td>${s.mA}/${s.mT}</td><td>${s.tA}/${s.tT}</td><td>${s.late}</td><td>${mins(s.mn)}</td><td>${s.pct==null?'–':s.pct+'%'}</td><td>${s.g}</td><td>${s.as}</td><td>${s.k?mins(s.k):'–'}</td><td>${esc(s.top)}</td><td>${(i=>i?Math.round(i.rate*100)+'%':'–')(inzet(s.p.id))}</td></tr>`).join('')+
   `</table></div><p class="mut">Wedstr./Train. = aanwezig van keren dat aanwezigheid is ingevuld (ziek/blessure telt als afwezig). % = speelminuten t.o.v. gespeelde tijd in wedstrijden waarbij de speler er was. Inzet = trainingsopkomst over de ingestelde periode (te laat telt half, ziek telt als afwezig).</p>`}
 
+function vTour(){
+ const own=P().map(p=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 12px 8px 0"><input type="checkbox" data-own="${p.id}">${esc(p.name)}</label>`).join('');
+ return `<h2>Toernooi aanmaken</h2><p class="mut">Een toernooi staat los van je eigen team. Na afloop wis je het met één tik.</p>
+ <div class="card" id="tf"><label>Naam toernooi</label><input id="tf_title" value="Kersttoernooi JO10 (zaal)">
+ <label>Naam van je toernooiteam</label><input id="tf_team" value="AS Roma">
+ <div class="row"><div class="grow"><label>Datum</label><input id="tf_date" type="date" value="${today()}"></div><div class="grow"><label>Aanwezig</label><input id="tf_arr" type="time" value="08:45"></div><div class="grow"><label>Prijsuitreiking</label><input id="tf_end" type="time" value="12:45"></div></div>
+ <div class="row"><div class="grow"><label>Spelers in het veld (incl. keeper)</label><select id="tf_size"><option value="5" selected>5 tegen 5</option><option value="6">6 tegen 6</option><option value="4">4 tegen 4</option></select></div><div class="grow"><label>Duur wedstrijd (min)</label><input id="tf_dur" inputmode="numeric" value="20"></div></div>
+ <label>Spelers uit je eigen team</label><div>${own}</div>
+ <label>Andere spelers (één per regel, rugnummer mag ervoor)</label><textarea id="tf_pl" rows="8" placeholder="5 Timo&#10;10 Jim&#10;15 Jip"></textarea>
+ <button class="pri" data-a="mkTour" style="width:100%;margin-top:12px">Toernooi starten</button></div>`}
 function render(){
  $('#ttl').innerHTML=TOUR?`Toernooi <b>${esc(S.team.name)}</b>`:`Trainer <b>${esc(S.team.name)}</b>`;
  const tb=$('#tourBtn');if(tb){tb.style.display=HASTOUR?'':'none';tb.textContent=TOUR?'‹ Eigen team':'Toernooi ›'}
@@ -401,7 +411,8 @@ function render(){
  const tn=document.querySelector('nav [data-v=t]');if(tn)tn.style.display=TOUR?'none':'';
  const nv=U.v==='mx'?'m':U.v;
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===nv));
- $('#app').innerHTML=U.v==='mx'?vMX():U.v==='t'?vT():U.v==='p'?vP():U.v==='s'?vS():vM()}
+ const nt=$('#navTour');if(nt)nt.textContent=TOUR?'‹ Eigen team':'Toernooi';
+ $('#app').innerHTML=U.v==='tour'?vTour():U.v==='mx'?vMX():U.v==='t'?vT():U.v==='p'?vP():U.v==='s'?vS():vM()}
 
 /* ---------- wisselplan per periode ---------- */
 const isK=p=>!!(p&&(p.gk||(p.pos||'').toUpperCase().split(/[ ,\/]+/).includes('K')));
@@ -630,7 +641,7 @@ function setForm(v){const m=cm(),[n,f]=v.split('|'),old=slots(m).map(x=>x[0]),t=
  if(tracking(m))ps.slice(nw.length).forEach(p=>closeSt(m,p,t));
  m.field=fld;save()}
 const act={
- nav:d=>{U.v=d.v;U.tid=null;close();render();scrollTo(0,0)},
+ nav:d=>{if(d.v==='tour'&&(TOUR||HASTOUR)){setProf(TOUR?'main':'tour');return}U.v=d.v;U.tid=null;close();render();scrollTo(0,0)},
  openM:d=>{U.v='mx';U.mid=d.id;const m=cm();U.mtab='';U.q=0;render();scrollTo(0,0)},
  mtab:d=>{U.mtab=d.t;render()},
  newM:()=>shMatch(null),editM:()=>shMatch(cm()),
@@ -646,6 +657,15 @@ const act={
  beh:d=>{const m=cm();m.beh=m.beh||{};if(m.beh[d.p])delete m.beh[d.p];else m.beh[d.p]=true;save()},
  halfSub:()=>{const m=cm(),h=m.clock.half,f=Object.assign({},m.field);for(const [o,i] of (m.hs[h]||[])){const s2=Object.keys(f).find(k=>f[k]===o);if(s2&&!Object.values(f).includes(i))f[s2]=i}setField(m,f);U.autoQ=h;save()},
  swTour:()=>setProf(TOUR?'main':'tour'),
+ mkTour:()=>{const g=id=>(document.getElementById(id)||{}).value||'';const size=+g('tf_size')||5,dur=+String(g('tf_dur')).replace(',','.')||20;
+  const pl=[];document.querySelectorAll('[data-own]:checked').forEach(c=>{const p=S.team.players.find(x=>x.id===c.dataset.own);if(p)pl.push({id:'o'+p.id,name:p.name,nr:p.nr||'',lvl:p.lvl||2,gk:!!p.gk,only:[]})});
+  g('tf_pl').split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const mm=x.match(/^(\d+)[\s.,:-]+(.+)$/);const nm=(mm?mm[2]:x).trim(),nr=mm?mm[1]:'';
+   if(!pl.some(q=>q.name.toLowerCase()===nm.toLowerCase()))pl.push({id:uid(),name:nm,nr,lvl:2,gk:false,only:[]})});
+  if(pl.length<size){alert('Voeg minstens '+size+' spelers toe.');return}
+  const form=Object.keys(FORMS[size]||FORMS[5])[0];
+  const o={team:{name:g('tf_team')||'Toernooiteam',players:pl,size,form,per:2,perMin:dur/2,fmt:4,inzet:{on:false,days:[],mode:'gelijk',v:2,v2:3,from:g('tf_date'),weight:0,arrive:g('tf_arr')},u:Date.now()},matches:{},trainings:{},
+   tourInfo:{id:uid(),title:g('tf_title')||'Toernooi',date:g('tf_date'),arrive:g('tf_arr'),end:g('tf_end'),dur,fmt:size+' tegen '+size+' incl. keeper'}};
+  try{localStorage.setItem(LST,JSON.stringify(o))}catch(e){}setProf('tour')},
  delTour:(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nogmaals';return}try{localStorage.removeItem(LST);localStorage.setItem('jo10trainer_prof','main')}catch(e){}location.reload()},
  delTests:(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Zeker? Tik nogmaals';return}for(const m of Object.values(S.matches))if(m.kind==='test'&&!m.del){m.del=true;U.autoQ=0;touch('matches/'+m.id,true)}render()},
  saveIdeal:()=>{const m=cm();S.team.ideal={form:m.form,size:m.size,slots:Object.assign({},m.field)};touch('team/main',true);if(m.lu){makePlan(m,m.k1?2:1)}save()},
