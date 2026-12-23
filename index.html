@@ -92,7 +92,7 @@ details.dd>summary small{display:block;font-weight:400;margin-top:2px}
 details.dd .ddb{padding:0 10px 10px}
 details.dd .ddb .card{box-shadow:none;margin:0}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v42</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v43</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button><button data-a="nav" data-v="tour" id="navTour" style="color:#b8860b;font-weight:700">Toernooi</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -374,7 +374,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 42</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 43</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -394,6 +394,11 @@ function vS(){
   sorted.map(s=>`<tr><td>${esc(s.p.name)}</td><td>${s.mA}/${s.mT}</td><td>${s.tA}/${s.tT}</td><td>${s.late}</td><td>${mins(s.mn)}</td><td>${s.pct==null?'–':s.pct+'%'}</td><td>${s.g}</td><td>${s.as}</td><td>${s.k?mins(s.k):'–'}</td><td>${esc(s.top)}</td><td>${(i=>i?Math.round(i.rate*100)+'%':'–')(inzet(s.p.id))}</td></tr>`).join('')+
   `</table></div><p class="mut">Wedstr./Train. = aanwezig van keren dat aanwezigheid is ingevuld (ziek/blessure telt als afwezig). % = speelminuten t.o.v. gespeelde tijd in wedstrijden waarbij de speler er was. Inzet = trainingsopkomst over de ingestelde periode (te laat telt half, ziek telt als afwezig).</p>`}
 
+function mkPreset(){/* Kersttoernooi JO10, 23-12-2026 (tijdelijk) */
+ const pl=[[5,'Timo'],[10,'Jim'],[15,'Jip'],[20,'Luc'],[25,'Noud'],[30,'Yasmin'],[35,'Lenn'],[36,'Jax']].map(([n,nm])=>({id:'r'+n,name:nm,nr:String(n),lvl:nm==='Yasmin'?4:2,gk:false,only:[]}));
+ const o={team:{name:'AS Roma',players:pl,size:5,form:'1-2-1',per:2,perMin:10,fmt:4,inzet:{on:false,days:[],mode:'gelijk',v:2,v2:3,from:'2026-12-23',weight:0,arrive:'08:45'},u:Date.now()},matches:{},trainings:{},
+  tourInfo:{id:'kerst2026jo10',title:'Kersttoernooi JO10 (zaal)',date:'2026-12-23',arrive:'08:45',end:'12:45',dur:20,fmt:'5 tegen 5 incl. keeper, heel speelveld'}};
+ try{localStorage.setItem(LST,JSON.stringify(o))}catch(e){}}
 function vTour(){
  const own=P().map(p=>`<label style="display:inline-flex;gap:6px;align-items:center;margin:0 12px 8px 0"><input type="checkbox" data-own="${p.id}">${esc(p.name)}</label>`).join('');
  return `<h2>Toernooi aanmaken</h2><p class="mut">Een toernooi staat los van je eigen team. Na afloop wis je het met één tik.</p>
@@ -470,7 +475,7 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  for(const p of av){const d=done(p.id);ideal[p.id]=Math.min(maxB,Math.max(minB,TB*mf(p.id)/sf))-d;
   lo[p.id]=Math.max(0,Math.min(leftB,minB-d));hi[p.id]=Math.max(lo[p.id],Math.min(leftB,maxB-d));
   need[p.id]=Math.min(hi[p.id],Math.max(lo[p.id],Math.floor(ideal[p.id]+1e-9)))}
- const iz=p=>{const i=inzet(p.id);return i?i.rate*i.n:0},fr=p=>ideal[p.id]-need[p.id]+iz(p)*.01-done(p.id)*.001;
+ const iz=p=>{const i=inzet(p.id);return i?i.rate*i.n:0},smn=id=>{let t=0;if(TOUR)for(const x of Ms())if(x.id!==m.id)t+=pmin(x,id,ct(x));return t/60},fr=p=>ideal[p.id]-need[p.id]+iz(p)*.01-done(p.id)*.001-smn(p.id)*.002;
  const late=p=>z.lateBench&&m.att[p.id]==='l';
  if((z.mode||'prio')==='prio'){/* minimum voor iedereen, extra tijd eerst naar trouwe en sterke spelers */
   for(const p of av)need[p.id]=lo[p.id];
@@ -497,14 +502,14 @@ function makePlan(m,from){from=from||1;const mf=id=>factor(id)*(m.att[id]==='l'?
  const nd={};ids.forEach(i=>nd[i]=Math.max(0,Math.min(NB,Math.round(need[i]||0))));
  const TG={};
  if((z.mode||'prio')==='gelijk'){/* hele wedstrijd eerlijk verdelen, gespeelde tijd telt mee */
-  const TB2=nn*P*2,sfm=ids.reduce((x,i)=>x+mf(i),0),cap=i=>Math.min(maxB,done(i)+NB),tg={};
+  const sm2={};ids.forEach(i=>{let t=0;if(TOUR)for(const x of Ms())if(x.id!==m.id)t+=pmin(x,i,ct(x));sm2[i]=t});const TB2=nn*P*2,sfm=ids.reduce((x,i)=>x+mf(i),0),cap=i=>Math.min(maxB,done(i)+NB),tg={};
   ids.forEach(i=>tg[i]=Math.min(cap(i),Math.max(Math.min(minB,cap(i)),Math.floor(TB2*mf(i)/sfm+1e-9))));/* zoveel mogelijk minuten voor iedereen */
   let r=TB2-ids.reduce((x,i)=>x+tg[i],0);
-  while(r>0){const c=ids.filter(i=>tg[i]<cap(i)).sort((a,b)=>(tg[a]-TB2*mf(a)/sfm)-(tg[b]-TB2*mf(b)/sfm)||lv[b]-lv[a])[0];if(!c)break;tg[c]++;r--}
+  while(r>0){const c=ids.filter(i=>tg[i]<cap(i)).sort((a,b)=>(tg[a]-TB2*mf(a)/sfm)-(tg[b]-TB2*mf(b)/sfm)||sm2[a]-sm2[b]||lv[b]-lv[a])[0];if(!c)break;tg[c]++;r--}
   Object.assign(TG,tg);ids.forEach(i=>nd[i]=Math.max(0,Math.min(NB,tg[i]-done(i))));
   let t2=ids.reduce((x,i)=>x+nd[i],0);const TT=nn*NB;
-  while(t2<TT){const c=ids.filter(i=>nd[i]<NB&&done(i)+nd[i]<maxB).sort((a,b)=>(done(a)+nd[a]-tg[a])-(done(b)+nd[b]-tg[b])||lv[b]-lv[a])[0]||ids.filter(i=>nd[i]<NB).sort((a,b)=>done(a)+nd[a]-done(b)-nd[b])[0];if(!c)break;nd[c]++;t2++}
-  while(t2>TT){const c=ids.filter(i=>nd[i]>0).sort((a,b)=>(done(b)+nd[b]-tg[b])-(done(a)+nd[a]-tg[a])||lv[a]-lv[b])[0];if(!c)break;nd[c]--;t2--}}
+  while(t2<TT){const c=ids.filter(i=>nd[i]<NB&&done(i)+nd[i]<maxB).sort((a,b)=>(done(a)+nd[a]-tg[a])-(done(b)+nd[b]-tg[b])||sm2[a]-sm2[b]||lv[b]-lv[a])[0]||ids.filter(i=>nd[i]<NB).sort((a,b)=>done(a)+nd[a]-done(b)-nd[b])[0];if(!c)break;nd[c]++;t2++}
+  while(t2>TT){const c=ids.filter(i=>nd[i]>0).sort((a,b)=>(done(b)+nd[b]-tg[b])-(done(a)+nd[a]-tg[a])||sm2[b]-sm2[a]||lv[a]-lv[b])[0];if(!c)break;nd[c]--;t2--}}
  if((z.mode||'prio')!=='gelijk'){let tot=ids.reduce((a,i)=>a+nd[i],0);const TT=nn*NB;
   while(tot<TT){const c=ids.filter(i=>nd[i]<NB).sort((a,b)=>nd[a]-nd[b]||lv[b]-lv[a])[0];if(!c)break;nd[c]++;tot++}
   while(tot>TT){const c=ids.filter(i=>nd[i]>0).sort((a,b)=>nd[b]-nd[a]||lv[a]-lv[b])[0];if(!c)break;nd[c]--;tot--}
@@ -641,7 +646,7 @@ function setForm(v){const m=cm(),[n,f]=v.split('|'),old=slots(m).map(x=>x[0]),t=
  if(tracking(m))ps.slice(nw.length).forEach(p=>closeSt(m,p,t));
  m.field=fld;save()}
 const act={
- nav:d=>{if(d.v==='tour'&&(TOUR||HASTOUR)){setProf(TOUR?'main':'tour');return}U.v=d.v;U.tid=null;close();render();scrollTo(0,0)},
+ nav:d=>{if(d.v==='tour'){if(!TOUR&&!HASTOUR)mkPreset();setProf(TOUR?'main':'tour');return}U.v=d.v;U.tid=null;close();render();scrollTo(0,0)},
  openM:d=>{U.v='mx';U.mid=d.id;const m=cm();U.mtab='';U.q=0;render();scrollTo(0,0)},
  mtab:d=>{U.mtab=d.t;render()},
  newM:()=>shMatch(null),editM:()=>shMatch(cm()),
