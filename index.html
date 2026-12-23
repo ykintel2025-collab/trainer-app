@@ -92,7 +92,7 @@ details.dd>summary small{display:block;font-weight:400;margin-top:2px}
 details.dd .ddb{padding:0 10px 10px}
 details.dd .ddb .card{box-shadow:none;margin:0}
 </style></head><body>
-<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v46</small></span></header>
+<header><h1 id="ttl">Trainer <b>JO10</b></h1><button id="tourBtn" data-a="swTour" style="display:none;min-height:34px;padding:4px 10px;font-size:13px;background:#ffd200;color:#0a1c4a;border:0;border-radius:8px;font-weight:700"></button><span style="text-align:right;line-height:1.1"><span id="sync">laden…</span><br><small style="color:#fff;opacity:.7;font-size:12px">v47</small></span></header>
 <main id="app"><p class="empty">Laden…</p></main>
 <nav id="nav"><button data-a="nav" data-v="m">Wedstrijden</button><button data-a="nav" data-v="t">Training</button><button data-a="nav" data-v="p">Spelers</button><button data-a="nav" data-v="s">Statistiek</button><button data-a="nav" data-v="tour" id="navTour" style="color:#b8860b;font-weight:700">Toernooi</button></nav>
 <div id="ov"><div id="sh"></div></div>
@@ -374,7 +374,7 @@ function vP(){
  const ps=P();
  return `<div class="row"><h2 class="grow">Selectie</h2><button class="pri" data-a="newP">+ Speler</button></div><div class="card">`+
   (ps.map(p=>`<div class="prow" data-a="editP" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><b style="width:34px">${esc(p.nr||'')}</b><span class="grow">${esc(p.name)}</span><small>${LV[+p.lvl||2]}${isK(p)?' · keeper':''}${p.only&&p.only.length?' · liefst '+p.only.join('/'):''}</small></div>`).join('')||'<p class="empty">Nog geen spelers.</p>')+
-  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 46</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
+  `</div><h3>Team</h3><div class="card"><p style="margin:0 0 8px">${esc(S.team.name)} · ${S.team.size} tegen ${S.team.size} · ${esc(S.team.form)} · ${S.team.per}×${S.team.perMin} min</p><p class="mut" style="margin:0 0 8px">App-versie 47</p><div class="row"><button data-a="settings" class="grow">Instellingen</button><button data-a="backup" class="grow">Back-up</button></div></div>`}
 
 function stats(){
  const td=today(),ms=Ms(),ts=Ts();
@@ -395,7 +395,7 @@ function vS(){
   `</table></div><p class="mut">Wedstr./Train. = aanwezig van keren dat aanwezigheid is ingevuld (ziek/blessure telt als afwezig). % = speelminuten t.o.v. gespeelde tijd in wedstrijden waarbij de speler er was. Inzet = trainingsopkomst over de ingestelde periode (te laat telt half, ziek telt als afwezig).</p>`}
 
 function mkPreset(){/* Kersttoernooi JO10, 23-12-2026 (tijdelijk) */
- const pl=[[5,'Timo'],[10,'Jim'],[15,'Jip'],[30,'Yasmin'],[35,'Lenn'],[36,'Jax']].map(([n,nm])=>({id:'r'+n,name:nm,nr:String(n),lvl:nm==='Yasmin'?4:2,gk:false,only:[]}));
+ const pl=[[5,'Timo'],[15,'Jip'],[20,'Luc'],[30,'Yasmin'],[35,'Lenn'],[36,'Jax']].map(([n,nm])=>({id:'r'+n,name:nm,nr:String(n),lvl:nm==='Yasmin'?4:2,gk:false,only:[]}));
  const o={team:{name:'AS Roma',players:pl,size:5,form:'1-2-1',per:2,perMin:9.5,fmt:4,inzet:{on:false,days:[],mode:'gelijk',v:2,v2:3,from:'2026-12-23',weight:0,arrive:'08:45'},u:Date.now()},matches:{},trainings:{},
   tourInfo:{id:'kerst2026jo10',title:'Kersttoernooi JO10 (zaal)',date:'2026-12-23',arrive:'08:45',end:'12:45',dur:20,fmt:'5 tegen 5 incl. keeper, heel speelveld'}};
  try{localStorage.setItem(LST,JSON.stringify(o))}catch(e){}}
@@ -404,8 +404,10 @@ function tourSchedule(){if(!TOUR||!S.tourInfo||S.tourInfo.id!=='kerst2026jo10'||
  [['t1','09:00','Napoli',false],['t2','10:03','Internazionale',true],['t3','11:06','Juventus',false],['t4','12:09','AC Milan',true]].forEach(([id,tm,opp,home])=>{
   if(!S.matches[id])S.matches[id]={id,kind:'oefen',date:'2026-12-23',time:tm,opp,home,loc:'Zaal, veld 1',size:S.team.size,form:S.team.form,per:S.team.per,perMin:S.team.perMin,att:{},field:{},clock:{acc:0,runAt:null,half:1,ps:0,phase:'pre'},stints:[],events:[],note:'',man:null,u:Date.now()}});
  S.tourInfo.sched=1;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function tourFix(){if(!TOUR||!S.tourInfo||S.tourInfo.id!=='kerst2026jo10'||S.tourInfo.fx1)return;
- const rm=['r20','r25'];let busy=false;
+function tourFix(){if(!TOUR||!S.tourInfo||S.tourInfo.id!=='kerst2026jo10'||S.tourInfo.fx3)return;
+ const rm=['r10','r25'];let busy=false;
+ if(!S.team.players.some(p=>p.id==='r20')){S.team.players.push({id:'r20',name:'Luc',nr:'20',lvl:2,gk:false,only:[]});S.team.players.sort((a,b)=>+a.nr-+b.nr);
+  for(const m of Object.values(S.matches))if(m.clock.phase!=='end'&&m.att.r20==='x'){m.att.r20=Object.values(m.att).includes('a')?'a':undefined;if(!m.att.r20)delete m.att.r20}}
  for(const m of Object.values(S.matches)){if(m.clock.phase==='end')continue;rm.forEach(id=>{m.att[id]='x'});
   if(m.clock.phase==='pre'){let hit=false;for(const k in m.field)if(rm.includes(m.field[k])){delete m.field[k];hit=true}
    if(m.lu)for(const q in m.lu)for(const k in m.lu[q])if(rm.includes(m.lu[q][k]))delete m.lu[q][k];
@@ -413,7 +415,7 @@ function tourFix(){if(!TOUR||!S.tourInfo||S.tourInfo.id!=='kerst2026jo10'||S.tou
    if(hit)m.k1=false;if(m.lu)try{makePlan(m,1)}catch(e){}}
   else if(Object.values(m.field||{}).some(i=>rm.includes(i)))busy=true}
  if(!busy)S.team.players=S.team.players.filter(p=>!rm.includes(p.id));
- S.tourInfo.fx1=busy?0:1;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+ S.tourInfo.fx3=busy?0:1;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function tourFix2(){if(!TOUR||!S.tourInfo||S.tourInfo.id!=='kerst2026jo10'||S.tourInfo.fx2)return;
  S.team.perMin=9.5;S.tourInfo.dur=19;for(const m of Object.values(S.matches))if(m.clock.phase!=='end')m.perMin=9.5;
  S.tourInfo.fx2=1;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
